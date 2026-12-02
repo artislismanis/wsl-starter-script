@@ -42,16 +42,16 @@ done < <(compgen -v | grep -E '^MISE_[A-Z_]+_VERSION$' || true)
 # Tools: MISE_TOOLS (comma-separated) overrides the prompts further down.
 # Parsed here so a typo fails fast, same as the version checks above.
 declare -A TOOL_SPECS=(
-  [lazygit]="lazygit@${MISE_LAZYGIT_VERSION:-0.66.2}"
-  [yq]="yq@${MISE_YQ_VERSION:-4.54.1}"
+  [lazygit]="lazygit@${MISE_LAZYGIT_VERSION:-0.66.3}"
+  [yq]="yq@${MISE_YQ_VERSION:-4.54.3}"
   [pre-commit]="pre-commit@${MISE_PRE_COMMIT_VERSION:-4.7.0}"
   [glow]="glow@${MISE_GLOW_VERSION:-3.0.0}"
   [terraform]="terraform@${MISE_TERRAFORM_VERSION:-1.14.3}"  # bump: terraform@1.14.3 (held: matches the data infra CI)
   [databricks]="databricks-cli@${MISE_DATABRICKS_VERSION:-1.26.0}"  # bump: databricks-cli@1.26.0 (held: move with CI)
   # mise's registry already passes uv `--with pip` (for `az extension add`) and
   # `--prerelease allow`; uvx_args repeating --prerelease makes uv refuse to run.
-  [azure-cli]="azure@${MISE_AZURE_CLI_VERSION:-2.92.0}"
-  [poetry]="poetry@${MISE_POETRY_VERSION:-2.5.1}"
+  [azure-cli]="azure@${MISE_AZURE_CLI_VERSION:-2.94.0}"
+  [poetry]="poetry@${MISE_POETRY_VERSION:-2.5.2}"
 )
 tools=()
 if [ -n "${MISE_TOOLS:-}" ]; then
@@ -65,7 +65,7 @@ fi
 
 if ! command_exists mise; then
   log "Installing mise"
-  run "curl -fsSL https://mise.run | MISE_VERSION=v${MISE_SELF_VERSION:-2026.11.0} sh"  # bump: aqua:jdx/mise
+  run "curl -fsSL https://mise.run | MISE_VERSION=v${MISE_SELF_VERSION:-2026.11.16} sh"  # bump: aqua:jdx/mise
 else
   skip "mise already installed"
 fi
@@ -107,13 +107,13 @@ ensure_block "wsl-starter:mise-shims" "$HOME/.profile" "$SHIMS_PATH"
 # MISE_LANGUAGES env var overrides the prompts (comma-separated).
 # Per-language version overrides via env: MISE_<LANG>_VERSION (e.g. MISE_NODE_VERSION=22).
 declare -A SPECS=(
-  [node]="node@${MISE_NODE_VERSION:-26.13.1}"  # bump: node@26 (the active LTS; mise's lts alias still says 24)
+  [node]="node@${MISE_NODE_VERSION:-26.14.0}"  # bump: node@26 (the active LTS; mise's lts alias still says 24)
   [python]="python@${MISE_PYTHON_VERSION:-3.12.16}"  # bump: python@3.12 (held on 3.12 for the Databricks runtimes; 3.12.3 itself has no attestations, so pin it per project with .python-version)
-  [ruby]="ruby@${MISE_RUBY_VERSION:-3.3.13}"  # bump: ruby@3.3
-  [java]="java@${MISE_JAVA_VERSION:-temurin-21.0.13+9.0.LTS}"  # bump: java@temurin-21
+  [ruby]="ruby@${MISE_RUBY_VERSION:-3.3.14}"  # bump: ruby@3.3
+  [java]="java@${MISE_JAVA_VERSION:-temurin-21.0.13.1+2.0.LTS}"  # bump: java@temurin-21
   [go]="go@${MISE_GO_VERSION:-1.27.4}"  # bump: go@1.27
   [deno]="deno@${MISE_DENO_VERSION:-2.9.8}"
-  [bun]="bun@${MISE_BUN_VERSION:-1.4.4}"
+  [bun]="bun@${MISE_BUN_VERSION:-1.4.5}"
 )
 
 if [ -n "${MISE_LANGUAGES:-}" ]; then
@@ -148,7 +148,7 @@ done
 # uv — project-local Python env manager (complements mise-managed python).
 # No venv activation on cd: commands go through `uv run`, which always picks
 # the project's own .venv (an activated one goes stale across worktrees).
-UV_SPEC="uv@${MISE_UV_VERSION:-0.13.8}"
+UV_SPEC="uv@${MISE_UV_VERSION:-0.13.10}"
 if confirm "Install uv (fast Python project/env manager, ${UV_SPEC})?" y; then
   log "mise use -g $UV_SPEC"
   run "\"$MISE_BIN\" use -g $UV_SPEC"
