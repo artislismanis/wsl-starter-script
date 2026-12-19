@@ -36,7 +36,7 @@ Being useful on its own doesn't put a tool in a preset. Rule 4 is about labellin
 | Group | Tools | Notes |
 |---|---|---|
 | Base | `05-os-update`, `00-wsl-base`, `10-apt-core` | Always. `git`, `curl`, `tmux` and `python3` already come with the Ubuntu image |
-| Terminal | zsh, shell history, `ripgrep`, `fd`, `bat`, `eza`, `delta`, `fzf`, `yq`, `glow`, `wl-clipboard` | `wl-clipboard` is the clipboard when interop is off. `fzf` comes from apt so it's on PATH without mise |
+| Terminal | zsh, shell history, `ripgrep`, `fd`, `bat`, `eza`, `delta`, `fzf`, `yq`, `glow`, `wormhole`, `wl-clipboard` | `wl-clipboard` is the clipboard when interop is off. `fzf` comes from apt so it's on PATH without mise |
 | Basic dev | `gh`, mise, uv, Python, Node, `lazygit`, `pre-commit` | mise and uv install most other tools |
 | Workflow | wt (worktrees), gh-stack (stacked PRs), hunk (code review) | hunk is over 100 MB; the review loop is its reason. Document review comes through the workbench's annotate plugin, which brings its own `plannotator-tui` |
 | Agents | Claude Code, herdr, herdr-workbench config | The workbench config needs herdr, wt, hunk, gh-stack, `fzf`, `wl-clipboard` and Node, which runs the hunkdiff plugin |
@@ -92,6 +92,7 @@ Installed on a test distro, 30 Oct 2026. `azure-cli`, `terraform` and `databrick
 | hunk | 184 MB |
 | Python | 113 MB |
 | `poetry` | 90 MB |
+| `wormhole` | 57 MB |
 | `uv` | 37 MB |
 | herdr | 29 MB |
 | wt | 28 MB |
