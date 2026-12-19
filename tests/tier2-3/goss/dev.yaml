@@ -21,6 +21,7 @@ command:
   # dev.ps1's MISE_TOOLS (slow pipx install on every modules/** PR).
   lazygit:   { exec: 'mise exec -- lazygit --version',   exit-status: 0 }
   yq:        { exec: 'mise exec -- yq --version',        exit-status: 0 }
+  wormhole:  { exec: 'mise exec -- wormhole --version',  exit-status: 0 }
   pre-commit: { exec: 'mise exec -- pre-commit --version', exit-status: 0 }
   glow:      { exec: 'mise exec -- glow --version',      exit-status: 0 }
   terraform: { exec: 'mise exec -- terraform version',   exit-status: 0 }

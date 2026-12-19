@@ -4,7 +4,7 @@
 # DESCRIPTION=mise (unified version manager) + optional runtimes + uv + CLI/cloud tools
 # PROVIDES=mise node
 # ROLLBACK=# Per runtime first (clean removal of toolchains): mise uninstall <node|python|ruby|java|go|deno|bun>
-# ROLLBACK=# Per tool: mise uninstall <uv|lazygit|yq|pre-commit|glow|terraform|databricks-cli|azure|poetry> (older installs also zellij, fzf, github:abhinav/git-spice)
+# ROLLBACK=# Per tool: mise uninstall <uv|lazygit|yq|pre-commit|glow|pipx:magic-wormhole|terraform|databricks-cli|azure|poetry> (older installs also zellij, fzf, github:abhinav/git-spice)
 # ROLLBACK=# azure-devops az extension (leave the rest of ~/.azure: it holds az login state):
 # ROLLBACK=rm -rf "$HOME/.azure/cliextensions/azure-devops"
 # ROLLBACK=# Older installs: git-spice's gs alias block.
@@ -46,6 +46,8 @@ declare -A TOOL_SPECS=(
   [yq]="yq@${MISE_YQ_VERSION:-4.55.1}"
   [pre-commit]="pre-commit@${MISE_PRE_COMMIT_VERSION:-4.7.0}"
   [glow]="glow@${MISE_GLOW_VERSION:-3.1.0}"
+  # Sends files between machines with a one-time code. pipx backend, so via uvx.
+  [magic-wormhole]="pipx:magic-wormhole@${MISE_MAGIC_WORMHOLE_VERSION:-0.25.0}"
   [terraform]="terraform@${MISE_TERRAFORM_VERSION:-1.14.3}"  # bump: terraform@1.14.3 (held: matches the data infra CI)
   [databricks]="databricks-cli@${MISE_DATABRICKS_VERSION:-1.26.0}"  # bump: databricks-cli@1.26.0 (held: move with CI)
   # mise's registry already passes uv `--with pip` (for `az extension add`) and
@@ -155,10 +157,10 @@ if confirm "Install uv (fast Python project/env manager, ${UV_SPEC})?" y; then
 fi
 
 # ---- Tools ------------------------------------------------------------------
-# Runs after uv because azure-cli's only Linux backend in mise is pipx, which
-# runs via uvx.
+# Runs after uv because azure-cli's and magic-wormhole's only Linux backend in
+# mise is pipx, which runs via uvx.
 if [ -z "${MISE_TOOLS:-}" ]; then
-  for t in lazygit yq pre-commit glow; do
+  for t in lazygit yq pre-commit glow magic-wormhole; do
     if confirm "Install ${t} (${TOOL_SPECS[$t]})?" y; then tools+=("$t"); fi
   done
   if confirm "Show extra tools (terraform/databricks/azure-cli/poetry)?" n; then
