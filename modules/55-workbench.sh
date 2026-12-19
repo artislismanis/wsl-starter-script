@@ -12,7 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"
 require_user
 
-WORKBENCH_COMMIT=b5d107978e74abcf3c0e23b1f8b29723abccff84  # bump: git:artislismanis/herdr-workbench
+WORKBENCH_COMMIT=e8c1acb1832ce1ab3deaf2ff2dda2376eb9d70c5  # bump: git:artislismanis/herdr-workbench
 
 BIN="$HOME/.local/bin"
 WB_DIR="$HOME/.local/share/herdr-workbench"

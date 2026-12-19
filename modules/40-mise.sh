@@ -67,7 +67,7 @@ fi
 
 if ! command_exists mise; then
   log "Installing mise"
-  run "curl -fsSL https://mise.run | MISE_VERSION=v${MISE_SELF_VERSION:-2026.12.11} sh"  # bump: aqua:jdx/mise
+  run "curl -fsSL https://mise.run | MISE_VERSION=v${MISE_SELF_VERSION:-2026.12.12} sh"  # bump: aqua:jdx/mise
 else
   skip "mise already installed"
 fi
