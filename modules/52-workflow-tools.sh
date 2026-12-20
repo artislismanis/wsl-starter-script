@@ -24,6 +24,7 @@ HUNK_VERSION=0.26.0  # bump: github:modem-dev/hunk hunkdiff-linux-x64.tar.gz
 HUNK_SHA256=3ed9ab4b5ad7fa6f29a0d49256b6026968ed54fb756e224ed7dc392ce1ac52c0
 GH_STACK_VERSION=0.3.0  # bump: github:github/gh-stack linux-amd64
 GH_STACK_SHA256=957e822cfa7e435cd84a297cd96c419b58e51e3ac58be249762c24bd9e45099b
+GH_STACK_SKILL_SHA256=4a1ca47c2cc03d14ae146696203f07a10048c9e94ea0296806b35bd218b2c1b0  # bump: source:github/gh-stack
 
 BIN="$HOME/.local/bin"
 SHARE="$HOME/.local/share"
@@ -48,7 +49,8 @@ fi
 # ---- gh-stack ----------------------------------------------------------------
 # GitHub's native stacked PRs. A gh extension rather than a binary in
 # ~/.local/bin, since it runs as `gh stack`; the sha256 is checked after gh
-# installs it. Its agent skill is pinned to the same tag so the two agree.
+# installs it. Its agent skill comes from the same tag's source archive, not
+# `gh skill install`, which needs a login that a fresh box doesn't have.
 GH_STACK_BIN="${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-stack/gh-stack"
 if ! command_exists gh; then
   warn "gh not installed (it comes with --dev); skipping gh-stack."
@@ -64,10 +66,13 @@ else
       die "gh-stack $GH_STACK_VERSION doesn't match its pinned sha256; removed it."
     fi
   fi
-  if grep -qx "    github-pinned: v$GH_STACK_VERSION" "$HOME/.claude/skills/gh-stack/SKILL.md" 2>/dev/null; then
+  GH_STACK_SKILL="$HOME/.claude/skills/gh-stack"
+  if grep -qx "$GH_STACK_VERSION" "$GH_STACK_SKILL/.wsl-starter-pin" 2>/dev/null; then
     skip "gh-stack skill $GH_STACK_VERSION already installed"
   else
-    retry_run 3 "gh skill install github/gh-stack gh-stack --pin v$GH_STACK_VERSION --agent claude-code --scope user --force"
+    log "Installing gh-stack skill $GH_STACK_VERSION"
+    retry_run 3 "_install_release https://github.com/github/gh-stack/archive/refs/tags/v$GH_STACK_VERSION.tar.gz $GH_STACK_SKILL_SHA256 '$HOME/.claude/skills' gh-stack-$GH_STACK_VERSION/skills/gh-stack"
+    run "echo '$GH_STACK_VERSION' >'$GH_STACK_SKILL/.wsl-starter-pin'"
   fi
 fi
 
