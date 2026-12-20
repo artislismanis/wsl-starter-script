@@ -48,12 +48,12 @@ Working *on* the repo (adding a module, changing a helper)? [`CLAUDE.md`](CLAUDE
 ## Contributing
 
 ```bash
-./dev-setup.sh           # apt-installs bats, shellcheck, dos2unix; enables the pre-commit hook
+./dev-setup.sh           # apt-installs bats, shellcheck, dos2unix, jq; enables the pre-commit hook
 ./lint.sh                # bash -n + shellcheck on every shell file
 ./tests/tier1/run.sh     # Tier 1 bats suite
 ```
 
-The runtime install needs nothing beyond stock Ubuntu bash. The contributor extras (`bats` for Tier 1 tests, `shellcheck` for `lint.sh`, `dos2unix` for the pre-commit CRLF guard) sit outside that line — `lint.sh` no-ops shellcheck gracefully when it's missing, but the bats suite and the editor PostToolUse hook do need it. [`docs/how-to/testing.md`](docs/how-to/testing.md) covers the test tiers in detail.
+The runtime install needs nothing beyond stock Ubuntu bash. The contributor extras (`bats` for Tier 1 tests, `shellcheck` for `lint.sh`, `dos2unix` for the pre-commit CRLF guard, `jq` for the Claude edit hooks) sit outside that line — `lint.sh` no-ops shellcheck gracefully when it's missing, but the bats suite and the editor PostToolUse hook do need it. [`docs/how-to/testing.md`](docs/how-to/testing.md) covers the test tiers in detail.
 
 ## License
 
