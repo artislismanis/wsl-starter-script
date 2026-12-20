@@ -359,4 +359,13 @@ _install_binary() {
   return "$rc"
 }
 
+# _cpu: print x64 or arm64, the names a pin's _SHA256_X64 and _SHA256_ARM64 use.
+_cpu() {
+  case "$(uname -m)" in
+    x86_64|amd64) echo x64 ;;
+    aarch64|arm64) echo arm64 ;;
+    *) return 1 ;;
+  esac
+}
+
 _has_version() { [ -x "$1" ] && "$1" --version 2>/dev/null | grep -qF "$2"; }

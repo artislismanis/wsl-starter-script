@@ -31,17 +31,39 @@ _check_safe() {
 [ -n "${ZSH_PLUGINS+set}" ] && _check_safe ZSH_PLUGINS "$ZSH_PLUGINS"
 [ -n "${ZSH_THEME+set}" ]   && _check_safe ZSH_THEME   "$ZSH_THEME"
 
+# oh-my-zsh has no releases or tags. A full commit is the pin, so there is no sha256.
+# The git settings match its own installer, so `omz update` works.
+# docs/explanation/design.md#no-hidden-remote-chains
+OMZ_COMMIT=00c141115932577ef6b619e18e9238bf3ffdb283  # bump: git:ohmyzsh/ohmyzsh
+
+_omz_clone() {
+  local dir="$1" commit="$2"
+  if git init --quiet "$dir" \
+    && git -C "$dir" config core.eol lf \
+    && git -C "$dir" config core.autocrlf false \
+    && git -C "$dir" config fsck.zeroPaddedFilemode ignore \
+    && git -C "$dir" config fetch.fsck.zeroPaddedFilemode ignore \
+    && git -C "$dir" config receive.fsck.zeroPaddedFilemode ignore \
+    && git -C "$dir" config oh-my-zsh.remote origin \
+    && git -C "$dir" config oh-my-zsh.branch master \
+    && git -C "$dir" remote add origin https://github.com/ohmyzsh/ohmyzsh.git \
+    && git -C "$dir" fetch --quiet --depth=1 origin "$commit" \
+    && git -C "$dir" checkout --quiet -b master FETCH_HEAD \
+    && [ "$(git -C "$dir" rev-parse HEAD)" = "$commit" ]; then
+    return 0
+  fi
+  rm -rf "$dir"
+  return 1
+}
+
 ZSH_DIR="${ZSH:-$HOME/.oh-my-zsh}"
 if [ -d "$ZSH_DIR" ]; then
   skip "oh-my-zsh already installed at $ZSH_DIR"
 else
-  log "Installing oh-my-zsh"
-  # Pipe form (curl | sh) rather than `sh -c "$(curl ...)"` so a curl failure
-  # propagates via pipefail. Bash's set -e does NOT inherit into command
-  # substitution by default (would need shopt -s inherit_errexit), so the
-  # `$()` form silently runs `sh -c ""` on a curl 4xx/5xx and the module
-  # appears to "succeed" with omz uninstalled.
-  run "curl -4 -fsSL --retry 3 --retry-delay 2 --retry-all-errors https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh | RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh"
+  log "Installing oh-my-zsh ${OMZ_COMMIT:0:12}"
+  retry_run 3 "_omz_clone '$ZSH_DIR' $OMZ_COMMIT"
+  omz_rc="${ZSH_DIR/#"$HOME"\//\$HOME/}"
+  run "[ -f '$HOME/.zshrc' ] || sed 's|^export ZSH=.*\$|export ZSH=\"$omz_rc\"|' '$ZSH_DIR/templates/zshrc.zsh-template' > '$HOME/.zshrc'"
 fi
 
 ZSH_CUSTOM="${ZSH_CUSTOM:-$ZSH_DIR/custom}"

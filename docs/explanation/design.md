@@ -21,7 +21,17 @@ Authoritative implementation: `_collect_forward_assigns` in `install.sh`.
 
 ## No hidden remote chains
 
-Modules do `curl | sh` upstream installers (oh-my-zsh, atuin, zoxide, mise, uv, claude-code) but every chain lives in a checked-in module file so you can read what it does before running it. The `bootstrap.sh` entry point itself only fetches *this* repo — nothing else.
+A new machine runs the bytes this repo has reviewed. Each download names an exact version in its module, with a sha256 for the file that gets installed. A download that fails its check is refused and leaves nothing behind. atuin, zoxide, `bash-preexec`, mise and Claude Code are done this way, with a sha256 for each of `x64` and `arm64` where the file differs. oh-my-zsh has no releases, so a full git commit is its pin, and the install stops if the checkout is not at that commit. `.github/bump-binaries.sh` moves each version together with its sha256s.
+
+Some things stay unpinned or unchecked:
+
+- Claude Code and oh-my-zsh update themselves, so the pin covers the first install only. A re-run skips a tool that is already there, whatever its version.
+- A `MISE_SELF_VERSION` other than the pin is checked against `SHASUMS256.txt` from that release, which comes from the same host as the file.
+- The two zsh plugins in `30-shell-zsh` are cloned from their default branch.
+- mise installs uv, and the tools it fetches, by its own checks.
+- Apt repos, the Claude plugins and the downloads made only in CI are outside this rule.
+
+The `bootstrap.sh` entry point itself only fetches *this* repo.
 
 ## Rollback parity
 

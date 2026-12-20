@@ -16,6 +16,27 @@ command:
   atuin:     { exec: 'atuin --version',      exit-status: 0 }
   zoxide:    { exec: 'zoxide --version',     exit-status: 0 }
   mise:      { exec: 'mise --version',       exit-status: 0 }
+  # The installed bytes are the pinned release, read from the modules.
+  atuin-pinned:
+    exec: |
+      pin="$(sed -n 's/^ATUIN_VERSION=\([^ ]*\).*/\1/p' "$HOME/wsl-starter-script/modules/31-shell-history.sh")"
+      [ -n "$pin" ] && atuin --version | grep -qF "$pin"
+    exit-status: 0
+  zoxide-pinned:
+    exec: |
+      pin="$(sed -n 's/^ZOXIDE_VERSION=\([^ ]*\).*/\1/p' "$HOME/wsl-starter-script/modules/31-shell-history.sh")"
+      [ -n "$pin" ] && zoxide --version | grep -qF "$pin"
+    exit-status: 0
+  mise-pinned:
+    exec: |
+      pin="$(sed -n 's/^MISE_RELEASE_VERSION=\([^ ]*\).*/\1/p' "$HOME/wsl-starter-script/modules/40-mise.sh")"
+      [ -n "$pin" ] && mise --version | grep -qF "$pin"
+    exit-status: 0
+  omz-at-pin:
+    exec: |
+      pin="$(sed -n 's/^OMZ_COMMIT=\([0-9a-f]*\).*/\1/p' "$HOME/wsl-starter-script/modules/30-shell-zsh.sh")"
+      [ -n "$pin" ] && [ "$(git -C "$HOME/.oh-my-zsh" rev-parse HEAD)" = "$pin" ]
+    exit-status: 0
   # mise-managed tools. `mise exec` because goss's shell doesn't source the
   # rc-files that run `mise activate`. azure-cli is deliberately left out of
   # dev.ps1's MISE_TOOLS (slow pipx install on every modules/** PR).

@@ -1,7 +1,8 @@
 name: bump-pins
 
 # Fortnightly (same cadence as dependabot.yml): move the pinned tool versions in
-# 40-mise, and the release binaries and herdr-workshop commit in 52-workflow-tools, 54-herdr and 55-workshop,
+# 40-mise, and the release binaries and commits in 30-shell-zsh, 31-shell-history, 40-mise,
+# 50-claude-code, 52-workflow-tools, 54-herdr and 55-workshop,
 # to upstream's latest and open (or refresh) one PR. Reviewing the
 # upstream changes and merging is the approval.
 #
@@ -36,7 +37,7 @@ jobs:
       - name: Bump pins
         id: bump
         run: |
-          changes="$(.github/bump-pins.sh modules/40-mise.sh; .github/bump-binaries.sh modules/52-workflow-tools.sh; .github/bump-binaries.sh modules/54-herdr.sh; .github/bump-binaries.sh modules/55-workshop.sh)"
+          changes="$(.github/bump-pins.sh modules/40-mise.sh; for m in 30-shell-zsh 31-shell-history 40-mise 50-claude-code 52-workflow-tools 54-herdr 55-workshop; do .github/bump-binaries.sh "modules/$m.sh"; done)"
           {
             echo 'changes<<EOF'
             echo "$changes"

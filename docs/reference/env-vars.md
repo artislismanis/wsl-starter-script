@@ -39,7 +39,7 @@ Every default is an exact version pinned in `modules/40-mise.sh`; that file is t
 | `MISE_UV_VERSION` | uv |
 | `MISE_LAZYGIT_VERSION`, `MISE_ZELLIJ_VERSION`, `MISE_FZF_VERSION`, `MISE_YQ_VERSION`, `MISE_PRE_COMMIT_VERSION`, `MISE_GLOW_VERSION` | Everyday tools |
 | `MISE_TERRAFORM_VERSION`, `MISE_DATABRICKS_VERSION`, `MISE_AZURE_CLI_VERSION`, `MISE_POETRY_VERSION` | Extra tools |
-| `MISE_SELF_VERSION` | mise itself, on first install only |
+| `MISE_SELF_VERSION` | mise itself, on first install only. A version other than the pin is checked against `SHASUMS256.txt` from that release. |
 
 ## Example
 

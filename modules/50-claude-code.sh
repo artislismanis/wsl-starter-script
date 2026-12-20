@@ -9,7 +9,7 @@
 # ROLLBACK="$HOME/.local/bin/claude" plugin marketplace remove my-agent-skills || true
 # ROLLBACK=# /my-claude:set-up wrote ~/.claude/rules/my-claude/, ~/.claude/.my-claude-selection and maybe ~/.claude/CLAUDE.md (machine-local notes); remove those by hand if wanted.
 # ROLLBACK=rm -f "$HOME/.local/bin/claude"
-# ROLLBACK=# The native installer also drops a versioned install dir + cache; safe to remove since we're uninstalling:
+# ROLLBACK=# The versioned binary dir (self-updates add more) and the cache; safe to remove since we're uninstalling:
 # ROLLBACK=rm -rf "$HOME/.local/share/claude" "$HOME/.cache/claude"
 # ROLLBACK=rm -f "$HOME/.claude/scripts/statusline.sh"
 # ROLLBACK=rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/claude-usage.json"
@@ -25,14 +25,23 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"
 require_user
 
-# Native installer drops a standalone binary into ~/.local/bin/claude, independent
-# of any mise-managed node version's per-prefix npm globals.
+# A pinned standalone binary, checked against its sha256, in the layout the
+# native installer makes: a versioned file with a symlink in ~/.local/bin. It is
+# independent of any mise-managed node version's per-prefix npm globals.
+# docs/explanation/design.md#no-hidden-remote-chains
+CLAUDE_VERSION=2.1.353  # bump: claude
+CLAUDE_SHA256_X64=6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399
+CLAUDE_SHA256_ARM64=c0a351036fc325af165946ea617f801764388bfa24adf211f778fcbcefb5b75c
 CLAUDE_BIN=""
 command_exists claude && CLAUDE_BIN="$(command -v claude)"
 [ -z "$CLAUDE_BIN" ] && [ -x "$HOME/.local/bin/claude" ] && CLAUDE_BIN="$HOME/.local/bin/claude"
 if [ -z "$CLAUDE_BIN" ]; then
-  log "Installing Claude Code (native installer)"
-  run "curl -fsSL https://claude.ai/install.sh | bash"
+  ARCH="$(_cpu)" || die "Unsupported CPU: $(uname -m)"
+  case "$ARCH" in x64) claude_sha=$CLAUDE_SHA256_X64 ;; *) claude_sha=$CLAUDE_SHA256_ARM64 ;; esac
+  claude_dest="$HOME/.local/share/claude/versions/$CLAUDE_VERSION"
+  log "Installing Claude Code $CLAUDE_VERSION"
+  retry_run 3 "_install_binary https://downloads.claude.ai/claude-code-releases/$CLAUDE_VERSION/linux-$ARCH/claude $claude_sha '$claude_dest'"
+  run "mkdir -p '$HOME/.local/bin' && ln -sfn '$claude_dest' '$HOME/.local/bin/claude'"
 else
   # Use the resolved path explicitly — `claude` may not be on PATH yet in the
   # root-spawned user-phase shell where ~/.local/bin/ wiring hasn't loaded.
