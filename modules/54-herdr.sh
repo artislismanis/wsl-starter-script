@@ -15,7 +15,7 @@ HERDR_SHA256=14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
 
 BIN="$HOME/.local/bin"
 
-# herdr updates itself unless told not to; herdr-workbench's config turns the
+# herdr updates itself unless told not to; herdr-workshop's config turns the
 # version check off, so this pin is the only thing that moves it.
 if _has_version "$BIN/herdr" "$HERDR_VERSION"; then
   skip "herdr $HERDR_VERSION already installed"

@@ -63,7 +63,7 @@ window() {
 window 5h "$five_pct" "$five_resets"
 window 7d "$week_pct" "$week_resets"
 
-# Saved for tools that pace their work, such as herdr-workbench's workshop.
+# Saved for tools that pace their work, such as herdr-workshop's workshop.
 if [ -n "$five_pct$week_pct" ]; then
     state="${XDG_STATE_HOME:-$HOME/.local/state}/claude-usage.json"
     mkdir -p "$(dirname "$state")" 2>/dev/null

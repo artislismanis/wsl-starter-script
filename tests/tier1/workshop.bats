@@ -1,48 +1,60 @@
 #!/usr/bin/env bats
-# Workflow tools, herdr and workbench: opt-in dispatch, dry-run, rollback, and pins that bump-pins.sh
+# Workflow tools, herdr and workshop: opt-in dispatch, dry-run, rollback, and pins that bump-pins.sh
 # can move.
 
 load helpers
 
 MOD=modules/52-workflow-tools.sh
 
-@test "--workbench --dry-run previews a verified download, the clone and the install" {
+@test "--workshop --dry-run previews a verified download, the clone and the install" {
   cd "$REPO_ROOT"
   # Present, so the plan doesn't pull in dev, which needs root.
   local stubs="$BATS_TEST_TMPDIR/stubs" c
   mkdir -p "$stubs"
   for c in gh fzf wl-copy jq; do printf '#!/bin/sh\n' >"$stubs/$c"; chmod +x "$stubs/$c"; done
-  PATH="$stubs:$PATH" HOME="$BATS_TEST_TMPDIR" run ./install.sh --workflow --herdr --workbench --dry-run --non-interactive
+  PATH="$stubs:$PATH" HOME="$BATS_TEST_TMPDIR" run ./install.sh --workflow --herdr --workshop --dry-run --non-interactive
   [ "$status" -eq 0 ]
   echo "$output" | grep -q '━━ 52-workflow-tools ━━'
   echo "$output" | grep -q '━━ 54-herdr ━━'
-  echo "$output" | grep -q '━━ 55-workbench ━━'
+  echo "$output" | grep -q '━━ 55-workshop ━━'
   echo "$output" | grep -q '_install_release https://github.com/max-sixty/worktrunk/releases/download/'
   echo "$output" | grep -q '_install_release https://github.com/modem-dev/hunk/releases/download/'
-  echo "$output" | grep -q 'git clone --quiet https://github.com/artislismanis/herdr-workbench.git'
-  echo "$output" | grep -q "herdr-workbench/install.sh'"
+  echo "$output" | grep -q 'git clone --quiet https://github.com/artislismanis/herdr-workshop.git'
+  echo "$output" | grep -q "herdr-workshop/install.sh'"
   [ ! -e "$BATS_TEST_TMPDIR/.local" ]
   [ ! -e "$BATS_TEST_TMPDIR/.config/worktrunk" ]
 }
 
-@test "rollback 55-workbench undoes herdr-workbench before removing the binaries" {
+@test "a clone from before the rename is moved, not cloned again" {
+  cd "$REPO_ROOT"
+  local stubs="$BATS_TEST_TMPDIR/stubs" c
+  mkdir -p "$stubs" "$BATS_TEST_TMPDIR/.local/share/herdr-workbench/.git"
+  for c in gh fzf wl-copy jq; do printf '#!/bin/sh\n' >"$stubs/$c"; chmod +x "$stubs/$c"; done
+  PATH="$stubs:$PATH" HOME="$BATS_TEST_TMPDIR" run ./install.sh --workflow --herdr --workshop --dry-run --non-interactive
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -q "mv '$BATS_TEST_TMPDIR/.local/share/herdr-workbench' '$BATS_TEST_TMPDIR/.local/share/herdr-workshop'"
+  echo "$output" | grep -q "remote set-url origin https://github.com/artislismanis/herdr-workshop.git"
+  ! echo "$output" | grep -q 'git clone --quiet https://github.com/artislismanis/herdr-workshop.git'
+}
+
+@test "rollback 55-workshop undoes herdr-workshop before removing the binaries" {
   cd "$REPO_ROOT"
   run ./install.sh --rollback
   [ "$status" -eq 0 ]
-  echo "$output" | grep -q 'herdr-workbench/install.sh" --rollback | PATH="$HOME/.local/bin:$PATH" bash'
+  echo "$output" | grep -q 'herdr-workshop/install.sh" --rollback | PATH="$HOME/.local/bin:$PATH" bash'
   echo "$output" | grep -q 'rm -f "$HOME/.local/bin/herdr"'
   echo "$output" | grep -q 'rm -f "$HOME/.local/bin/wt"'
   [ "$(echo "$output" | grep -n 'install.sh" --rollback' | cut -d: -f1)" -lt \
     "$(echo "$output" | grep -n 'local/bin/wt' | cut -d: -f1)" ]
 }
 
-@test "every binary pin has a sha256 and a bump spec; the workbench pin is a full commit" {
+@test "every binary pin has a sha256 and a bump spec; the workshop pin is a full commit" {
   cd "$REPO_ROOT"
   grep -qE '^WT_VERSION=[0-9.]+  # bump: github:max-sixty/worktrunk [^ ]+$' "$MOD"
   grep -qE '^WT_SHA256=[0-9a-f]{64}$' "$MOD"
   grep -qE '^HUNK_VERSION=[0-9.]+  # bump: github:modem-dev/hunk [^ ]+$' "$MOD"
   grep -qE '^HUNK_SHA256=[0-9a-f]{64}$' "$MOD"
-  grep -qE '^WORKBENCH_COMMIT=[0-9a-f]{40}  # bump: git:artislismanis/herdr-workbench$' modules/55-workbench.sh
+  grep -qE '^WORKSHOP_COMMIT=[0-9a-f]{40}  # bump: git:artislismanis/herdr-workshop$' modules/55-workshop.sh
 }
 
 @test "bump-binaries.sh moves a version with its sha256, and a commit" {

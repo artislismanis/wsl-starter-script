@@ -20,7 +20,7 @@ Or interactively — drop `--preset dev` for a menu. The full walk-through (crea
 - Modern CLI: `rg`, `fd`, `bat`, `eza`, `gh`, `tmux`, `jq`, plus zsh + oh-my-zsh
 - atuin shell history, zoxide directory jumping
 - `mise` + Node + Python (Ruby/Java/Go/Deno/Bun on request) + uv, every version pinned
-- Optional workbench: worktrunk and hunk as pinned binaries, plus [herdr-workbench](https://github.com/artislismanis/herdr-workbench) config (worktrees with a stack-agnostic setup hook)
+- Optional workbench: worktrunk and hunk as pinned binaries, plus [herdr-workshop](https://github.com/artislismanis/herdr-workshop) config (worktrees with a stack-agnostic setup hook)
 - Claude Code with a starter `~/.claude/` config
 - Optional: Docker Engine, Podman, Tailscale
 

@@ -45,7 +45,7 @@ Then reopen the distro. `wsl --status` will confirm the VM is running.
 
 WSL stops a distro a while after its last terminal closes, and `vmIdleTimeout=-1` above doesn't always prevent it. Anything running in the distro stops with it: timers, the workbench's background jobs, docker. A Task Scheduler task holding a hidden `sleep infinity` keeps it up from login. It needs **no admin**, and `conhost --headless` stops any window flashing up.
 
-If the workbench is installed (module `55-workbench`), let it write the PowerShell for you, with your distro's name filled in. In WSL, run:
+If the workbench is installed (module `55-workshop`), let it write the PowerShell for you, with your distro's name filled in. In WSL, run:
 
 ```bash
 win-bridge setup

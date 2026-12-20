@@ -273,17 +273,17 @@ Re-runs preserve any existing file, so edits to your settings are safe.
 
 ---
 
-## Modules `52-workflow-tools`, `54-herdr`, `55-workbench` — worktrees, review and herdr *(user, optional)*
+## Modules `52-workflow-tools`, `54-herdr`, `55-workshop` — worktrees, review and herdr *(user, optional)*
 
-In the `ai` and `full` presets, or pass `--workbench`, which adds what it needs.
+In the `ai` and `full` presets, or pass `--workshop`, which adds what it needs.
 
 | Item | Purpose |
 |---|---|
-| [`herdr`](https://github.com/herdrdev/herdr) | Terminal workspace for coding agents: workspaces, panes, agent state. Release binary in `~/.local/bin`, pinned with its sha256. herdr-workbench's config turns off its self-update, so the pin is the only thing that moves it. |
+| [`herdr`](https://github.com/herdrdev/herdr) | Terminal workspace for coding agents: workspaces, panes, agent state. Release binary in `~/.local/bin`, pinned with its sha256. herdr-workshop's config turns off its self-update, so the pin is the only thing that moves it. |
 | [`worktrunk`](https://worktrunk.dev/) (`wt`, `git-wt`) | Git worktrees for parallel agent work. Release binary in `~/.local/bin`, pinned with its sha256. Shell integration in a `wsl-starter:worktrunk` rc-block lets `wt switch` change directory. |
 | [`hunk`](https://github.com/modem-dev/hunk) | Terminal diff and code review. Release directory in `~/.local/share/hunkdiff-linux-x64` (its bundled agent skills sit next to the binary), symlinked into `~/.local/bin`, pinned with its sha256. |
 | [`gh-stack`](https://github.com/github/gh-stack) | GitHub's native [stacked PRs](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) as `gh stack`. A gh extension pinned to a release and checked against its sha256 after install; needs gh (from `--dev`). Its agent skill goes to `~/.claude/skills/gh-stack/` via `gh skill install`, pinned to the same tag. |
-| [`herdr-workbench`](https://github.com/artislismanis/herdr-workbench) | Cloned to `~/.local/share/herdr-workbench`, checked out at a pinned commit, then its `install.sh` runs: a marked block at the top of `~/.config/worktrunk/config.toml` (worktrees at `~/.herdr/worktrees/<repo>/<branch>`, a setup hook, a default-branch sync hook, `wt rm`). Its README has the details. Also installs worktrunk's Claude plugin from the `my-agent-skills` marketplace when Claude Code is present. |
+| [`herdr-workshop`](https://github.com/artislismanis/herdr-workshop) | Cloned to `~/.local/share/herdr-workshop`, checked out at a pinned commit, then its `install.sh` runs: a marked block at the top of `~/.config/worktrunk/config.toml` (worktrees at `~/.herdr/worktrees/<repo>/<branch>`, a setup hook, a default-branch sync hook, `wt rm`). Its README has the details. Also installs worktrunk's Claude plugin from the `my-agent-skills` marketplace when Claude Code is present. |
 
 Why plain binaries rather than mise tools: herdr, its popups and git hooks don't always start from a shell that ran `mise activate`, so tools they call must resolve from `~/.local/bin` alone. `.github/bump-binaries.sh` (run by the bump workflow) moves each pin and recomputes its checksum.
 

@@ -702,19 +702,19 @@ echo "exit=$?"                                         # non-zero; clear error
 
 ---
 
-## Scenario 23 — Workbench
+## Scenario 23 — Workshop
 
-Needs `--base` and `--dev` done (mise, uv; add `poetry` to `MISE_TOOLS` for the Poetry repo), and a real uv repo (Tier 1 in herdr-workbench covers hook detection with stubs; this proves the real tools).
+Needs `--base` and `--dev` done (mise, uv; add `poetry` to `MISE_TOOLS` for the Poetry repo), and a real uv repo (Tier 1 in herdr-workshop covers hook detection with stubs; this proves the real tools).
 
 ```bash
-./install.sh --workbench
+./install.sh --workshop
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin herdr --version  # the pinned version, no shell activation
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin wt --version     # same
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin hunk --version   # same
 gh stack --version                                                     # the pinned gh-stack (needs gh from --dev)
 grep github-pinned ~/.claude/skills/gh-stack/SKILL.md                  # the same tag
-~/.local/share/herdr-workbench/install.sh --check                      # exit 0
-./install.sh --workbench                                               # re-run: everything reported as already present
+~/.local/share/herdr-workshop/install.sh --check                      # exit 0
+./install.sh --workshop                                               # re-run: everything reported as already present
 ```
 
 Then in a fresh shell:
