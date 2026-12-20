@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # REQUIRES_ROOT=0
 # LAYER=7
-# DESCRIPTION=Workflow tools: worktrunk + hunk as pinned release binaries, gh-stack + its agent skill
-# NEEDS=gh
-# PROVIDES=wt hunk
-# ROLLBACK=rm -f "$HOME/.local/bin/wt" "$HOME/.local/bin/git-wt" "$HOME/.local/bin/hunk"
+# DESCRIPTION=Workflow tools: worktrunk, hunk and git-spice as pinned release binaries
+# PROVIDES=wt hunk git-spice
+# ROLLBACK=rm -f "$HOME/.local/bin/wt" "$HOME/.local/bin/git-wt" "$HOME/.local/bin/hunk" "$HOME/.local/bin/git-spice"
 # ROLLBACK=rm -rf "$HOME/.local/share/hunkdiff-linux-x64"
+# ROLLBACK=# Older installs: gh-stack and its agent skill.
 # ROLLBACK=gh extension remove stack 2>/dev/null || true
 # ROLLBACK=rm -rf "$HOME/.claude/skills/gh-stack"
-# ROLLBACK=# wsl-starter:worktrunk rc block: covered by the cross-cutting rc-block strip.
+# ROLLBACK=# wsl-starter:worktrunk and wsl-starter:git-spice rc blocks: covered by the cross-cutting rc-block strip.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"
@@ -22,8 +22,8 @@ WT_VERSION=0.85.1  # bump: github:max-sixty/worktrunk worktrunk-x86_64-unknown-l
 WT_SHA256=abda9cc2e5f1193d3634def3c4da0bddcfe00c5c223bd79824f3b4122c9b8122
 HUNK_VERSION=0.26.0  # bump: github:modem-dev/hunk hunkdiff-linux-x64.tar.gz
 HUNK_SHA256=3ed9ab4b5ad7fa6f29a0d49256b6026968ed54fb756e224ed7dc392ce1ac52c0
-GH_STACK_VERSION=0.3.0  # bump: github:github/gh-stack linux-amd64
-GH_STACK_SHA256=957e822cfa7e435cd84a297cd96c419b58e51e3ac58be249762c24bd9e45099b
+GIT_SPICE_VERSION=0.33.0  # bump: github:abhinav/git-spice git-spice.Linux-x86_64.tar.gz
+GIT_SPICE_SHA256=5d659cccfbbe0d17964a809dfc66d6e284926c38c332df587f0663d5d7419cbe
 
 BIN="$HOME/.local/bin"
 SHARE="$HOME/.local/share"
@@ -45,30 +45,11 @@ else
   run "ln -sfn '$SHARE/hunkdiff-linux-x64/hunk' '$BIN/hunk'"
 fi
 
-# ---- gh-stack ----------------------------------------------------------------
-# GitHub's native stacked PRs. A gh extension rather than a binary in
-# ~/.local/bin, since it runs as `gh stack`; the sha256 is checked after gh
-# installs it. Its agent skill is pinned to the same tag so the two agree.
-GH_STACK_BIN="${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-stack/gh-stack"
-if ! command_exists gh; then
-  warn "gh not installed (it comes with --dev); skipping gh-stack."
+if _has_version "$BIN/git-spice" "$GIT_SPICE_VERSION"; then
+  skip "git-spice $GIT_SPICE_VERSION already installed"
 else
-  if echo "$GH_STACK_SHA256  $GH_STACK_BIN" | sha256sum -c --quiet - >/dev/null 2>&1; then
-    skip "gh-stack $GH_STACK_VERSION already installed"
-  else
-    log "Installing gh-stack $GH_STACK_VERSION"
-    run "gh extension remove stack >/dev/null 2>&1 || true"
-    retry_run 3 "gh extension install github/gh-stack --pin v$GH_STACK_VERSION"
-    if [ "$DRY_RUN" != "1" ] && ! echo "$GH_STACK_SHA256  $GH_STACK_BIN" | sha256sum -c --quiet - >/dev/null 2>&1; then
-      gh extension remove stack >/dev/null 2>&1 || true
-      die "gh-stack $GH_STACK_VERSION doesn't match its pinned sha256; removed it."
-    fi
-  fi
-  if grep -qx "    github-pinned: v$GH_STACK_VERSION" "$HOME/.claude/skills/gh-stack/SKILL.md" 2>/dev/null; then
-    skip "gh-stack skill $GH_STACK_VERSION already installed"
-  else
-    retry_run 3 "gh skill install github/gh-stack gh-stack --pin v$GH_STACK_VERSION --agent claude-code --scope user --force"
-  fi
+  log "Installing git-spice $GIT_SPICE_VERSION"
+  retry_run 3 "_install_release https://github.com/abhinav/git-spice/releases/download/v$GIT_SPICE_VERSION/git-spice.Linux-x86_64.tar.gz $GIT_SPICE_SHA256 '$BIN' git-spice"
 fi
 
 # Shell integration lets `wt switch` cd. Our own block rather than
@@ -77,4 +58,7 @@ ensure_block_per_shell "wsl-starter:worktrunk" "$HOME" \
   'command -v wt >/dev/null 2>&1 && eval "$(wt config shell init bash)"' \
   'command -v wt >/dev/null 2>&1 && eval "$(wt config shell init zsh)"'
 
-ok "Workflow tools ready: wt $WT_VERSION, hunk $HUNK_VERSION, gh-stack $GH_STACK_VERSION."
+# Upstream names the binary git-spice and recommends aliasing gs to it.
+ensure_block_per_shell "wsl-starter:git-spice" "$HOME" 'alias gs=git-spice' 'alias gs=git-spice'
+
+ok "Workflow tools ready: wt $WT_VERSION, hunk $HUNK_VERSION, git-spice $GIT_SPICE_VERSION."

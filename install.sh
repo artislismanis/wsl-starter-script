@@ -24,7 +24,7 @@ wsl-starter-script
   ./install.sh --podman              Podman (rootless, daemonless).
   ./install.sh --claude              Claude Code CLI + user-global config.
   ./install.sh --tailscale           Tailscale (private network for SSH and phone access).
-  ./install.sh --workflow            worktrunk + hunk (pinned binaries) + gh-stack.
+  ./install.sh --workflow            worktrunk, hunk, git-spice (pinned binaries).
   ./install.sh --herdr               herdr (pinned binary).
   ./install.sh --workshop           herdr-workshop config, plus any tools above it needs.
   ./install.sh --preset NAME         Saved selection: wsl, dev, ai, full.
@@ -244,7 +244,7 @@ declare -A GROUP_LABELS=(
   [core]="Core apt packages"
   [dev]="Terminal and basic dev (zsh, CLI tools, gh, mise, languages)"
   [stack]="Stack-specific tools (terraform, azure-cli, databricks, poetry)"
-  [workflow]="Workflow tools (worktrunk, hunk, gh-stack)"
+  [workflow]="Workflow tools (worktrunk, hunk, git-spice)"
   [docker]="Docker Engine (rootful; one distro per WSL VM)"
   [podman]="Podman (rootless, daemonless)"
   [tailscale]="Tailscale (one distro per WSL VM)"

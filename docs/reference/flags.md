@@ -6,7 +6,7 @@
 --docker              Docker Engine. WSL network defenses
                       (27-wsl-network) auto-fire when a runtime actually installs;
                       DOCKER_MODE=skip suppresses both.
---workflow            worktrunk, hunk, gh-stack.
+--workflow            worktrunk, hunk, git-spice.
 --herdr               herdr.
 --preset NAME         Saved selection: wsl, dev, ai, full. Groups can be added to it.
 --print-plan          Show the plan and what NEEDS added, change nothing.
