@@ -24,6 +24,7 @@
 ## Explanation
 
 - [Design notes](explanation/design.md) — idempotency, privilege split, no hidden chains
+- [How the shell code works inside](explanation/shell-internals.md) — sudo forwarding, `set -e` traps, lint flags
 - [Testing strategy](explanation/testing-strategy.md) — three tiers, what each catches
 - [Tool groups](explanation/tool-groups.md) — how tools are grouped and which presets include them
 

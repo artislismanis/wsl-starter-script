@@ -168,5 +168,5 @@ export RUNTIME_STAMP
 # mark_runtime_installed — drop $RUNTIME_STAMP so the dispatcher's gate at the
 # bottom of install.sh fires 27-wsl-network. Written even under --dry-run so
 # the preview is faithful (single empty marker on tmpfs, cleared on reboot —
-# the one carve-out from "dry-run must be total"; see AGENTS.md).
+# the one carve-out from "dry-run must be total"; see docs/explanation/shell-internals.md).
 mark_runtime_installed() { : > "$RUNTIME_STAMP"; }

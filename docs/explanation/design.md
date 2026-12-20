@@ -9,7 +9,7 @@ Every module guards its changes; re-running is safe and expected. Helpers in `li
 Two consequences:
 
 - **Re-runs are how you upgrade.** Pull, re-run the relevant flag, nothing duplicates.
-- **`--dry-run` is total.** Every state-changing call goes through `run "..."` which prints under dry-run instead of executing. Two narrow carve-outs are documented in [`AGENTS.md` § run + dry-run](../../AGENTS.md).
+- **`--dry-run` is total.** Every state-changing call goes through `run "..."` which prints under dry-run instead of executing. There are [two narrow carve-outs](shell-internals.md#the-two-writes-allowed-under---dry-run).
 
 ## Root vs user, with auto-escalation
 
@@ -41,4 +41,4 @@ One tool for Node, Python, Ruby, Java, Go, Deno, Bun. One activation hook per sh
 
 No package manager-for-modules, no Python, no `pre-commit` framework, no test framework beyond bats for Tier 1. Contributors install `bats` + `shellcheck` + `dos2unix` via `./dev-setup.sh`; the runtime install itself needs none of them. The pre-commit hook is plain shell (`.githooks/pre-commit`) that runs `./lint.sh` against staged files. `.gitattributes` enforces LF on text files so a Windows clone doesn't ship broken shebangs back to a WSL run.
 
-The implementation discipline that keeps it pure (the `set -e` + trailing `&&` footgun, `inherit_errexit` in command substitution, the `run` carve-outs) lives in [`AGENTS.md`](../../AGENTS.md) — that file is the contributor-facing companion to this one.
+The implementation discipline that keeps it pure (the `set -e` + trailing `&&` footgun, `inherit_errexit` in command substitution, the `run` carve-outs) lives in [`AGENTS.md`](../../AGENTS.md), and the reasons are in [How the shell code works inside](shell-internals.md).

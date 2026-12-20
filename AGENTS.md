@@ -1,7 +1,7 @@
 # wsl-starter-script
 
 Modular bootstrap for Ubuntu WSL. Pure-bash runtime; contributor tooling (`bats`, `shellcheck`, `dos2unix`, `jq`) installed via `./dev-setup.sh`. CI lives in `.github/workflows/` (Tier 1 bats on every PR, Tier 2/3 WSL2 scenarios path-filtered).
-Target runtime: a **fresh Ubuntu WSL image**. Never run `install.sh` or a module on this machine, as they change the system. `./lint.sh` and `./tests/tier1/run.sh` are safe.
+Target runtime: a **fresh Ubuntu WSL image**. Never run `bootstrap.sh`, `install.sh` or a module on this machine, as they change the system. `./lint.sh` and `./tests/tier1/run.sh` are safe.
 
 ## Layout
 
@@ -9,11 +9,11 @@ The user-facing tree (modules with `[root]/[user]` tags, `claude/*.tmpl` rendere
 
 - `lib/common.sh` — `log/ok/skip/warn/die`, `ask/confirm/ask_secret`, `run`, `retry_run` (`run` + linear backoff, for upstream fetches that fail transiently), `require_root/user`, `is_root` (predicate; for branching, doesn't exit), `truthy`, `is_wsl`, `is_systemd` (predicate, true when systemd is PID 1), `target_user` (the non-root account a root module acts for), `mark_runtime_installed` (drops `$RUNTIME_STAMP`).
 - `lib/idempotent.sh` — `command_exists`, `pkg_installed`, `apt_install`, `apt_update_once`, `apt_add_signed_repo`, `apt_hold_unattended`, `ensure_block`, `ensure_block_per_shell`, `replace_ini_section`, `write_file_once`, `write_if_drift`, `copy_if_drift`, `_has_version` (is this binary already at the pinned version), `_install_release` and `_install_binary` (fetch a pinned release, check its sha256 and install it). Call the last two through `retry_run`.
-- `bootstrap.sh` — remote one-liner entry point. Inlines its own colour helpers (the libs aren't on disk yet at clone time), installs `git`/`curl`/`ca-certificates` if missing, clones (or `git pull --ff-only`s) the repo, then `exec`s `install.sh`. Edit this file if you change clone-time prerequisites or the default clone path.
+- `bootstrap.sh` — remote one-liner entry point. It ends by running `install.sh`. The libs aren't on disk yet when it starts, so it carries its own helpers.
 - `modules/NN-name.sh` — one installer unit; declares `REQUIRES_ROOT`, `LAYER` and `DESCRIPTION` headers the dispatcher reads.
 - `claude/*.tmpl` (and `claude/mcp.example.json`) — source files materialised into `~/.claude/` by `modules/50-claude-code.sh`. **Not** consumed by this repo itself — edit the source, not the rendered copy. (`mcp.example.json` keeps its name unchanged because it's copied verbatim with no substitution.)
 - `.claude/` — tooling for Claude working on *this* repo (hooks, skills).
-- `docs/` — user-facing documentation under `tutorials/`, `how-to/`, `reference/`, `explanation/`. Key files: `docs/reference/manual-test-scenarios.md` (authoritative manual E2E spec), `docs/reference/tools.md` (per-package rundown), `docs/how-to/wsl-host.md` (Windows-side companion — not consumed by any module). Start at [docs/README.md](docs/README.md) for the full index.
+- `docs/` — start at [docs/README.md](docs/README.md). `docs/reference/manual-test-scenarios.md` is the authoritative manual E2E spec.
 - `tests/` — automated coverage of the manual scenarios (bats for Tier 1, PowerShell + Goss for Tier 2/3). See `tests/README.md` for the tier map.
 
 ## Module contract (every file in `modules/`)
@@ -76,20 +76,15 @@ When you add a new write-site, add the paired `# ROLLBACK=` line in the same edi
 - Direct file writes inside library helpers: guard with `if [ "$DRY_RUN" = "1" ]; then ... fi` explicitly (see `ensure_block`) — `run` would double-eval the payload.
 - **Never** bypass `run` for `apt-get`, `useradd`, `chpasswd`, or any mutation. Dry-run must be total.
 
-Two narrow carve-outs (per-session marker files on tmpfs, cleared on reboot):
-
-- `$RUNTIME_STAMP` (`/run/wsl-starter.container-runtime`) — written by modules 25/26 even under `--dry-run`. Without it the dispatcher's gate at the bottom of `install.sh` can't preview the auto-fire of `27-wsl-network` faithfully.
-- `$APT_INDEX_STAMP` (`/run/wsl-starter.apt-fresh`) — `apt_add_signed_repo` clears it unconditionally, including under `--dry-run`, so the next `apt_install` re-shows the apt-update preview after a new repo is added. Without that, the dry-run output silently omits the index refresh that a real run would do.
-
-Both are single empty markers (or `rm -f` for the apt one) and are the only mutations we accept under dry-run.
+The only writes allowed under dry-run are two empty marker files, `$RUNTIME_STAMP` and `$APT_INDEX_STAMP`. Don't add a third. [Why they exist](docs/explanation/shell-internals.md#the-two-writes-allowed-under---dry-run).
 
 ## `set -e` + trailing `&&` footgun
 
-Don't end a function or for-loop body with `[ test ] && cmd`. When `test` fails, the line returns 1, the function returns 1, and the caller's `set -e` exits silently right after whatever log line preceded it — no error message, no stack trace. `write_file_once` and `ensure_block_per_shell` use `if` blocks at end-of-scope for this reason. The pattern is fine **mid-function** (set -e is exempt for the failing left side of `&&`); it's only the final statement of a function or loop body that bites.
+Don't end a function or for-loop body with `[ test ] && cmd`. When `test` fails, the caller's `set -e` exits with no message. Use an `if` block there, as `write_file_once` does. The pattern is fine mid-function.
 
 ## `set -e` + command substitution
 
-`lib/common.sh` enables `shopt -s inherit_errexit` so `set -e` propagates failures through `$(...)`. Without it, `x="$(curl ... | sh)"` silently succeeds when the inner command fails — the classic shape is `sh -c "$(curl ...)"` returning an empty `sh -c ""` on a curl 4xx and looking successful. If you write a `$(...)` that is *expected* to fail (e.g. probing for a remote), append `|| true` so the failure stays contained. Bash 4.4+ supports `inherit_errexit`; the `shopt` is wrapped in `|| true` so older bashes silently no-op.
+A failure inside `$(...)` stops the script. Append `|| true` where the inner command is expected to fail. [Why](docs/explanation/shell-internals.md#failures-inside-a-command-substitution).
 
 ## `.tmpl` files
 
@@ -101,22 +96,20 @@ Only `claude/settings.json.tmpl` contains substitution markers (`__PERMISSION_MO
 
 Root layers (1-4) run before user layers (5-8). Invoked as root, `run_plan` runs the root modules and defers user modules to the handoff by name (`./install.sh --module a,b,c`); layer-4 services never wait: before systemd is PID 1 they install and enable (`SYSTEMD_OFFLINE=1 systemctl enable`), and systemd starts them on the reopen. `--module` refuses a user module run as root. A root module run as a normal user escalates through sudo, as below.
 
-When `install.sh` (running as non-root) hits a root module, it auto-escalates via the `_sudo_with_forwards` helper, which calls `sudo env "${FORWARD_ASSIGNS[@]}" bash <module>`. `FORWARD_ASSIGNS` is built by `_collect_forward_assigns`, which sweeps every set env var matching `^(WSL|DOCKER|PODMAN|MISE|CLAUDE|ZSH)_` plus `NON_INTERACTIVE` and `DRY_RUN`, minus a blocklist of system/SDK vars (`WSL_INTEROP`, `WSL_STARTER_*` (bootstrap-only), Docker CLI internals, `CLAUDE_CODE_*`). The same sweep runs for the in-session `sudo -iu <user>` handoff at the end of root-phase (which uses `[*]` instead of `[@]` because it builds a single `bash -lc` shell-string — see the comment on `_sudo_with_forwards` for the array-vs-string distinction). The authoritative blocklist lives in `_collect_forward_assigns` in `install.sh` — don't duplicate it here, just point at the source. Do not use plain `sudo -E` — it depends on sudoers `env_keep` and silently drops most tunables.
+- Escalate through `_sudo_with_forwards`, never plain `sudo -E`, which silently drops most tunables.
+- A new operator tunable takes one of the prefixes `WSL_`, `DOCKER_`, `PODMAN_`, `MISE_`, `CLAUDE_` or `ZSH_`, and is then forwarded with no edit to `install.sh`. To keep one back, add it to `block_re` in `_collect_forward_assigns`.
+- Don't add `WSL_DISTRO_NAME` to `block_re`, as the banners need it.
 
-Note: `WSL_DISTRO_NAME` is *not* blocked even though it shares the WSL prefix. It's a stable identifier set by /init in the outer login shell and shows up in operator-facing banners ("wsl --terminate `<distro>`"); a `sudo env …` child gets a scrubbed env, so without explicit forwarding those banners would surface the literal `<your-distro>` placeholder. Don't add it to the blocklist.
-
-To add a new operator-tunable env var: name it with one of the forwarded prefixes (`WSL_`, `DOCKER_`, `PODMAN_`, `MISE_`, `CLAUDE_`, `ZSH_`) and it'll be forwarded automatically. No edit to `install.sh` needed. If the prefix matches but the var should NOT be forwarded (e.g. it's a system or SDK variable), add it to the `block_re` regex inside `_collect_forward_assigns`.
-
-`REPO_ROOT` is *not* in the forward list — each module re-derives it inside `lib/common.sh` from `BASH_SOURCE`.
+[How the forwarding works](docs/explanation/shell-internals.md#how-settings-cross-the-sudo-boundary).
 
 ## Testing
 
 `docs/reference/manual-test-scenarios.md` is the authoritative spec — manual E2E scenarios against a fresh WSL image. `tests/` is the automated regression net split by what each tier needs:
 
-- **Tier 1** (`tests/tier1/*.bats`, bats-core) — host-free: lint parity, dry-run hash-immutability, env-var validators, `--rollback` recipe rendering, `inherit_errexit`. Runs on every PR via `.github/workflows/tier1.yml`.
-- **Tier 2/3** (`tests/tier2-3/scenarios/*.ps1`, PowerShell + Goss) — real WSL2 scenarios driven from `windows-latest` via `Vampire/setup-wsl`. The `paths:` list in `.github/workflows/tier2-3.yml` decides which changes trigger it. The driver (`run-scenario.ps1`) imports a cached rootfs, tar-pipes the repo in, runs install steps (with optional mid-flow `wsl --terminate`), and goss-validates against `tests/tier2-3/goss/*.yaml`.
+- **Tier 1** (`tests/tier1/*.bats`) needs no host and runs on every PR. Run it with `./tests/tier1/run.sh`.
+- **Tier 2/3** (`tests/tier2-3/`) runs real WSL2 scenarios in CI. [What each tier catches](docs/explanation/testing-strategy.md).
 
-`./lint.sh` runs `bash -n`, `shellcheck -S warning -x`, and `.githooks/validate-module-headers` over every tracked shell file (and any extensionless file with a bash/sh shebang). It's the **single source of truth for lint** — both `.githooks/pre-commit` (staged files) and the PostToolUse hook in `.claude/settings.json` (Claude edits) call `./lint.sh` rather than reimplementing the checks. `-S warning` excludes info-level findings (notably `SC1091` "Not following: ./../lib/common.sh" on every module's dynamic `source` line, which would otherwise block every commit); `-x` lets shellcheck follow the dynamic `source` so cross-file warnings still fire.
+`./lint.sh` is the single source of truth for lint. The pre-commit hook and the edit hook both call it, so change a check there and nowhere else. [What it runs, and why those flags](docs/explanation/shell-internals.md#what-lintsh-runs).
 
 ## When adding a new language/tool
 
