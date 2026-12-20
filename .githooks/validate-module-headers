@@ -8,7 +8,7 @@
 #                           (--rollback dispatcher emits these verbatim)
 # The --list parser is permissive (missing REQUIRES_ROOT → [user]; missing
 # DESCRIPTION → blank column), so neither bash -n nor shellcheck catches
-# these. The ROLLBACK check is presence-based — see CLAUDE.md "Rollback
+# these. The ROLLBACK check is presence-based — see AGENTS.md "Rollback
 # parity" for why presence + reviewer-checked completeness is the right level.
 # Used by the PostToolUse hook in .claude/settings.json and by lint.sh.
 set -euo pipefail
@@ -45,7 +45,7 @@ for f in "$@"; do
   # ends at the first non-comment line.
   if sed -n '/^[^#]/,$p' "$f" | grep -qE "$WRITE_SITE_RE"; then
     if ! grep -qE '^# ROLLBACK=' "$f"; then
-      echo "$f: contains state-changing primitive(s) but no '# ROLLBACK=<line>' header. See CLAUDE.md 'Rollback parity'. The --rollback dispatcher emits these verbatim; modules with no rollback action declare a single '# ROLLBACK=# Nothing to roll back ...' comment line." >&2
+      echo "$f: contains state-changing primitive(s) but no '# ROLLBACK=<line>' header. See AGENTS.md 'Rollback parity'. The --rollback dispatcher emits these verbatim; modules with no rollback action declare a single '# ROLLBACK=# Nothing to roll back ...' comment line." >&2
       fail=1
     fi
   fi

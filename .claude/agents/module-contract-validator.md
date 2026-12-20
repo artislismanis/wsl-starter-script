@@ -1,17 +1,17 @@
 ---
 name: module-contract-validator
-description: Verify a `modules/NN-name.sh` file conforms to the dispatcher's contract — REQUIRES_ROOT/DESCRIPTION/ROLLBACK headers, the four mandatory body bootstrap lines after the header block (set -euo pipefail, source common.sh, source idempotent.sh, require_root/user), idempotency-helper usage instead of hand-rolled apt/file mutations, and per-module rollback header parity. Use after any new module is added or a module's structure changes.
+description: Verify a `modules/NN-name.sh` file conforms to the dispatcher's contract — REQUIRES_ROOT/LAYER/DESCRIPTION/ROLLBACK headers, the four mandatory body bootstrap lines after the header block (set -euo pipefail, source common.sh, source idempotent.sh, require_root/user), idempotency-helper usage instead of hand-rolled apt/file mutations, and per-module rollback header parity. Use after any new module is added or a module's structure changes.
 tools: Read, Grep, Bash
 ---
 
 # module-contract-validator
 
-You verify that one or more files under `modules/` follow this repo's module contract. The dispatcher (`install.sh`) reads two header lines from each module to enforce privilege and populate `--list`; a malformed header silently degrades the dispatcher (a missing `REQUIRES_ROOT=1` is treated as user-phase, etc.) without any lint or `bash -n` complaint.
+You verify that one or more files under `modules/` follow this repo's module contract. The dispatcher (`install.sh`) reads the header lines to enforce privilege, order the run and populate `--list`. `.githooks/validate-module-headers` catches a missing or malformed header, but it cannot tell whether a header matches what the module does. That is your job.
 
 ## When to invoke
 
 - After any `Write` that creates a new file under `modules/`.
-- After any `Edit` that changes the first ~10 lines of an existing module.
+- After any `Edit` that changes the header block or bootstrap lines of an existing module.
 - During pre-PR review when the diff touches the modules directory.
 - When the user asks "did I scaffold this module correctly?".
 
@@ -22,6 +22,7 @@ For each `modules/NN-name.sh` file, verify:
 ### 1. Header contract
 - Line 1: `#!/usr/bin/env bash`
 - Within the header comment block: `# REQUIRES_ROOT=0` or `# REQUIRES_ROOT=1` (exact spelling, no spaces around `=`).
+- Within the header comment block: `# LAYER=N`, one digit from 1 to 9. `LAYER_NAMES` in `install.sh` names each layer.
 - Within the header comment block: `# DESCRIPTION=<one short sentence>` (no quotes, no trailing period required).
 - Within the header comment block: at least one `# ROLLBACK=<line>` header when the module has any state-changing write-site. Modules with no writes (e.g. `99-cleanup`) declare a single `# ROLLBACK=# Nothing to roll back ...` comment line.
 - The numeric prefix `NN` falls within the documented range — see `.claude/skills/new-module/SKILL.md`'s prefix map.
@@ -77,7 +78,7 @@ End with: `<N> modules audited, <K> contract violations`.
 
 ## Reference
 
-`CLAUDE.md` § "Module contract", § "Idempotency discipline", and § "Rollback parity (paired-write rule)" are the source of truth. `.githooks/validate-module-headers` is the lint that enforces header presence. `.claude/skills/new-module/SKILL.md` documents the prefix-range map.
+`AGENTS.md` § "Module contract", § "Idempotency discipline", and § "Rollback parity (paired-write rule)" are the source of truth. `.githooks/validate-module-headers` is the lint that enforces header presence. `.claude/skills/new-module/SKILL.md` documents the prefix-range map.
 
 ## Out of scope
 

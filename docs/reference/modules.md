@@ -37,4 +37,4 @@ Modules run in layer order (each declares `# LAYER=`; `./install.sh --list` show
 
 For per-module package details — what's installed, what it replaces, why it's there — see [tools.md](tools.md).
 
-For the internal helper roster (`run`, `apt_install`, `ensure_block`, …) and module-file contract (`REQUIRES_ROOT`/`DESCRIPTION`/`ROLLBACK` headers, body bootstrap), see [`CLAUDE.md` § Layout](../../CLAUDE.md) and [`CLAUDE.md` § Module contract](../../CLAUDE.md).
+For the internal helper roster (`run`, `apt_install`, `ensure_block`, …) and module-file contract (`REQUIRES_ROOT`/`DESCRIPTION`/`ROLLBACK` headers, body bootstrap), see [`AGENTS.md` § Layout](../../AGENTS.md) and [`AGENTS.md` § Module contract](../../AGENTS.md).

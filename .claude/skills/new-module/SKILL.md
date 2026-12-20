@@ -40,7 +40,7 @@ Current numeric map (do not collide):
 | 20-29 | Modern CLI / container runtimes / network (root) | 20 (cli-modern), 25 (docker-engine), 26 (podman), 27 (wsl-network), 28 (tailscale) |
 | 30-39 | Shell setup (user) | 30 (zsh), 31 (history), 32 (git-config) |
 | 40-49 | Language runtimes (user) | 40 (mise) |
-| 50-59 | Claude Code + agent tooling (user) | 50 (claude-code), 55 (workshop) |
+| 50-59 | Claude Code + agent tooling (user) | 50 (claude-code), 52 (workflow-tools), 54 (herdr), 55 (workshop) |
 | 60-69 | Post-install logins (user) | 60 (logins) |
 | 99    | Cleanup banner (root) | 99 |
 
@@ -58,21 +58,22 @@ Current numeric map (do not collide):
 
 ## Conventions to remind the user about when writing the body
 
-The full helper table lives in **CLAUDE.md § Idempotency discipline** — point the user there for canonical signatures (`apt_install`, `apt_add_signed_repo`, `apt_hold_unattended`, `ensure_block`, `ensure_block_per_shell`, `replace_ini_section`, `write_file_once`, `write_if_drift`, `copy_if_drift`). Surface these conventions inline:
+The full helper table lives in **AGENTS.md § Idempotency discipline** — point the user there for canonical signatures (`apt_install`, `apt_add_signed_repo`, `apt_hold_unattended`, `ensure_block`, `ensure_block_per_shell`, `replace_ini_section`, `write_file_once`, `write_if_drift`, `copy_if_drift`). Surface these conventions inline:
 
 - Don't hand-roll apt work — `apt_install` invokes `apt_update_once` itself.
 - Guard every mutation (`command_exists`, `pkg_installed`, the helpers above).
 - Write user-facing progress through `log / ok / skip / warn / die` — no raw `echo` for log lines.
 - Wrap state-changing shell one-liners in `run "..."` so `--dry-run` honours them.
 - rc-file edits use a `wsl-starter:<topic>` marker so re-runs don't duplicate.
-- For root→user invocations inside a root-phase module, use `_as_target_user` from `25-docker-engine.sh` as a pattern (it's module-local, not a lib helper) — wraps the `sudo -iu '$TARGET_USER' env XDG_RUNTIME_DIR=...` shape.
+- For root→user invocations inside a root-phase module, get the account from `target_user` (`lib/common.sh`) and run the command through `sudo -iu "$user"`.
 - `lib/common.sh` enables `shopt -s inherit_errexit`, so `set -e` propagates through `$(...)` — append `|| true` to any command substitution that's *expected* to fail.
-- **Add a `# ROLLBACK=<line>` header for every write-site you introduce** — file path, systemd unit, rc-block marker, apt repo, hold file, symlink, copied artefact. Headers are repeatable; values whose first non-space char is `#` come out as comments in the emitted recipe (use these for prose like "Carve-out: ..."). The dispatcher emits them verbatim via `./install.sh --rollback`. `lint.sh` (and the PostToolUse hook) fails the module if it has any write-site primitive but zero `# ROLLBACK=` headers — see CLAUDE.md § "Rollback parity" for the full rule. Modules with no writes declare a single `# ROLLBACK=# Nothing to roll back ...` comment line.
+- **Add a `# ROLLBACK=<line>` header for every write-site you introduce** — file path, systemd unit, rc-block marker, apt repo, hold file, symlink, copied artefact. Headers are repeatable; values whose first non-space char is `#` come out as comments in the emitted recipe (use these for prose like "Carve-out: ..."). The dispatcher emits them verbatim via `./install.sh --rollback`. `lint.sh` (and the PostToolUse hook) fails the module if it has any write-site primitive but zero `# ROLLBACK=` headers — see AGENTS.md § "Rollback parity" for the full rule. Modules with no writes declare a single `# ROLLBACK=# Nothing to roll back ...` comment line.
+- Add `# NEEDS=<command>` when the body relies on a command another module installs, and `# PROVIDES=<command>` for each command this module installs that another one needs.
 
 ## If the user wants the module wired into a group
 
 After creating the file, ask which group in `GROUP_MODULES` (in `install.sh`) it belongs to, per `docs/explanation/tool-groups.md`. The group decides *whether* it's selected; its `LAYER` decides *when* it runs, so no ordering edit is needed.
 
-`27-wsl-network` is auto-fired at the bottom of `install.sh` whenever a runtime module ran in this invocation (`RAN_MODULES[25-docker-engine]` or `RAN_MODULES[26-podman]`) **and** that module dropped `$RUNTIME_STAMP` (`/run/wsl-starter.container-runtime`, defined in `lib/common.sh`). The stamp gate distinguishes "install actually happened" from `DOCKER_MODE=skip`. There's no separate array for it.
+`27-wsl-network` is auto-fired at the bottom of `install.sh` whenever a runtime module ran in this invocation (`RAN_MODULES[25-docker-engine]` or `RAN_MODULES[26-podman]`) **and** that module dropped `$RUNTIME_STAMP` (`/run/wsl-starter.container-runtime`, defined in `lib/common.sh`). The stamp gate distinguishes "install actually happened" from `DOCKER_MODE=skip`.
 
 Presets and the named flags only execute what's listed in `GROUP_MODULES`; `--module NAME` and the interactive "single module" picker work regardless.
