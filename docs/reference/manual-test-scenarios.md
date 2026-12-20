@@ -711,7 +711,8 @@ Needs `--base` and `--dev` done (mise, uv; add `poetry` to `MISE_TOOLS` for the 
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin herdr --version  # the pinned version, no shell activation
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin wt --version     # same
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin hunk --version   # same
-env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin git-spice --version   # same
+gh stack --version                                                     # the pinned gh-stack (needs gh from --dev)
+grep github-pinned ~/.claude/skills/gh-stack/SKILL.md                  # the same tag
 ~/.local/share/herdr-workshop/install.sh --check                      # exit 0
 ./install.sh --workshop                                               # re-run: everything reported as already present
 ```
@@ -748,7 +749,7 @@ tailscale status                        # this machine listed
 
 ## Scenario 25 — Logins
 
-Needs gh, Claude Code and at least one of git-spice / atuin / az / databricks / Tailscale installed, with no global git identity (`git config --global --unset user.name; git config --global --unset user.email`).
+Needs gh, Claude Code and at least one of atuin / az / databricks / Tailscale installed, with no global git identity (`git config --global --unset user.name; git config --global --unset user.email`).
 
 ```bash
 ./install.sh --logins --non-interactive     # reports only: each installed tool "logged in" or listed as still to do; no prompts
