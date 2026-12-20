@@ -28,7 +28,7 @@ tests/
 **Tier 1** (any Linux host with bash):
 
 ```bash
-./dev-setup.sh           # apt-installs bats, shellcheck, dos2unix
+./dev-setup.sh           # apt-installs bats, shellcheck, dos2unix, jq
 ./tests/tier1/run.sh     # wraps `bats tests/tier1/`
 ```
 
