@@ -18,7 +18,7 @@ Located under `tests/tier1/*.bats`. Invoke via `./tests/tier1/run.sh`.
 
 ## Tier 2/3 — real WSL2 scenarios (PowerShell + Goss, windows-latest)
 
-Path-filtered: only runs when `modules/**`, `lib/**`, `install.sh`, or `bootstrap.sh` change. Catches:
+Path-filtered: only runs when `modules/**`, `lib/**`, `install.sh`, `bootstrap.sh`, `tests/tier2-3/**` or `.github/workflows/tier2-3.yml` change, or when started by hand. Catches:
 
 - Real apt resolution against Ubuntu's package universe
 - systemd interaction (services start, units enable, drop-ins load)
