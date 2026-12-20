@@ -32,6 +32,31 @@ hook() {
   [ "$status" -eq 2 ]
 }
 
+@test "a path that takes a detour to a guarded file is refused" {
+  local p
+  for p in "$HOME/.claude/x/../settings.json" "$HOME//.claude/settings.json" \
+    "$CLAUDE_PROJECT_DIR/lib/../tests/fixtures/base.tar" "tests/fixtures/base.tar"; do
+    run hook PreToolUse "$p"
+    [ "$status" -eq 2 ] || { echo "let through: $p"; return 1; }
+  done
+}
+
+@test "input the guard can't read is refused" {
+  local input
+  for input in '' 'not json' '{}' '{"tool_input": {}}'; do
+    run bash -c '"$1/.claude/hooks/check-edit.sh" pre <<<"$2"' _ "$REPO_ROOT" "$input"
+    [ "$status" -eq 2 ] || { echo "let through: [$input]"; return 1; }
+  done
+}
+
+@test "the guard refuses when jq is missing" {
+  mkdir "$BATS_TEST_TMPDIR/bin"
+  ln -s "$(command -v bash)" "$(command -v realpath)" "$BATS_TEST_TMPDIR/bin/"
+  run env PATH="$BATS_TEST_TMPDIR/bin" "$(command -v bash)" "$REPO_ROOT/.claude/hooks/check-edit.sh" pre <<<'{"tool_input": {"file_path": "/x"}}'
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"jq"* ]]
+}
+
 @test "an ordinary edit is allowed" {
   run hook PreToolUse "$CLAUDE_PROJECT_DIR/install.sh"
   [ "$status" -eq 0 ]

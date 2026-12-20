@@ -11,7 +11,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 command -v apt-get >/dev/null 2>&1 \
   || { echo "dev-setup.sh: apt-get not found — this script targets Debian/Ubuntu." >&2; exit 1; }
 
-PKGS=(bats shellcheck dos2unix)
+PKGS=(bats shellcheck dos2unix jq)
 missing=()
 for p in "${PKGS[@]}"; do
   dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p")

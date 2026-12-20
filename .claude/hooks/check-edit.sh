@@ -2,23 +2,27 @@
 # Usage: check-edit.sh pre|post   (the hook's JSON arrives on stdin)
 set -euo pipefail
 
-file="$(jq -r '.tool_input.file_path // empty')"
-[ -n "$file" ] || exit 0
-
 refuse() { echo "Refuse: $1" >&2; exit 2; }
+
+command -v jq >/dev/null 2>&1 || refuse "the edit hooks need jq. Install it with: sudo apt-get install jq"
+file="$(jq -er '.tool_input.file_path | select(. != "")' 2>/dev/null)" || refuse "the edit hook found no file path in its input."
+
+cd "$CLAUDE_PROJECT_DIR"
+file="$(realpath -m -- "$file")"
+repo="$(realpath -m -- "$CLAUDE_PROJECT_DIR")"
+claude="$(realpath -m -- "$HOME/.claude")"
 
 if [ "$1" = "pre" ]; then
   case "$file" in
-    "$HOME/.claude/settings.json"|"$HOME/.claude/scripts/statusline.sh"|"$HOME/.claude/mcp.example.json")
+    "$claude/settings.json"|"$claude/scripts/statusline.sh"|"$claude/mcp.example.json")
       refuse "'$file' is a rendered user-global Claude config. Edit the source under claude/ in this repo instead." ;;
-    "$CLAUDE_PROJECT_DIR"/tests/fixtures/*)
+    "$repo"/tests/fixtures/*)
       refuse "'$file' lives under tests/fixtures/, which holds cached binaries and is gitignored." ;;
   esac
   exit 0
 fi
 
-case "$file" in "$CLAUDE_PROJECT_DIR"/*) ;; *) exit 0 ;; esac
-cd "$CLAUDE_PROJECT_DIR"
+case "$file" in "$repo"/*) ;; *) exit 0 ;; esac
 
 ./lint.sh "$file" >&2 || exit 2
 
