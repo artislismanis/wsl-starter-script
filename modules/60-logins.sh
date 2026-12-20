@@ -95,7 +95,7 @@ else
   _login Tailscale "$TAILSCALE" "'$TAILSCALE' status" "sudo '$TAILSCALE' up --ssh"
 fi
 
-# ---- herdr-workbench --------------------------------------------------------
+# ---- herdr-workshop --------------------------------------------------------
 # Not logins, but the last setup steps, so they're listed with them.
 WB_BIN="$HOME/.config/herdr/bin"
 if [ -x "$WB_BIN/win-bridge" ] && ! "$WB_BIN/win-bridge" status >/dev/null 2>&1; then

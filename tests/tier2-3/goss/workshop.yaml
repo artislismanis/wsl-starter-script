@@ -1,4 +1,4 @@
-# Assertions after `./install.sh --workbench` (run twice). Pins are read from
+# Assertions after `./install.sh --workshop` (run twice). Pins are read from
 # the module so a bump PR doesn't have to touch this file.
 
 command:
@@ -37,21 +37,21 @@ command:
       grep -qx "    github-pinned: v$pin" "$HOME/.claude/skills/gh-stack/SKILL.md"
     exit-status: 0
 
-  workbench-at-pin:
+  workshop-at-pin:
     exec: |
-      pin="$(sed -n 's/^WORKBENCH_COMMIT=\([0-9a-f]*\).*/\1/p' "$HOME/wsl-starter-script/modules/55-workbench.sh")"
-      [ "$(git -C "$HOME/.local/share/herdr-workbench" rev-parse HEAD)" = "$pin" ]
+      pin="$(sed -n 's/^WORKSHOP_COMMIT=\([0-9a-f]*\).*/\1/p' "$HOME/wsl-starter-script/modules/55-workshop.sh")"
+      [ "$(git -C "$HOME/.local/share/herdr-workshop" rev-parse HEAD)" = "$pin" ]
     exit-status: 0
 
   # Matched on stdout so a failure prints what drifted: goss shows the output
   # for a contain-substring mismatch, not for exit status or ["pattern"] lists.
-  workbench-install-clean:
-    exec: '"$HOME/.local/share/herdr-workbench/install.sh" --check 2>&1; echo "check rc=$?"'
+  workshop-install-clean:
+    exec: '"$HOME/.local/share/herdr-workshop/install.sh" --check 2>&1; echo "check rc=$?"'
     exit-status: 0
     stdout:
       contain-substring: "check rc=0"
 
-  # The block only went through tomllib in herdr-workbench's CI; here the real
+  # The block only went through tomllib in herdr-workshop's CI; here the real
   # wt has to load it and see our alias.
   wt-config-loads:
     exec: 'wt config show'
@@ -66,7 +66,7 @@ command:
   worktrunk-config-block-on-top:
     exec: 'head -1 "$HOME/.config/worktrunk/config.toml"'
     exit-status: 0
-    stdout: ["# >>> herdr-workbench:worktrunk >>>"]
+    stdout: ["# >>> herdr-workshop:worktrunk >>>"]
 
   # Same idea for herdr: the real binary must accept the file with our block.
   herdr-config-loads:
@@ -74,7 +74,7 @@ command:
     exit-status: 0
 
   herdr-config-block-once:
-    exec: "grep -c '^# >>> herdr-workbench:herdr >>>$' $HOME/.config/herdr/config.toml"
+    exec: "grep -c '^# >>> herdr-workshop:herdr >>>$' $HOME/.config/herdr/config.toml"
     exit-status: 0
     stdout: ["1"]
 
@@ -83,23 +83,23 @@ command:
     exit-status: 0
     stdout: ["/claude: current/"]
 
-  # The commit comes from herdr-workbench's own pins file.
+  # The commit comes from herdr-workshop's own pins file.
   herdr-worktrunk-plugin-pinned:
     exec: |
-      . "$HOME/.local/share/herdr-workbench/pins"
+      . "$HOME/.local/share/herdr-workshop/pins"
       herdr plugin list --plugin worktrunk | grep -qF "[github:$WORKTRUNK_PLUGIN@$WORKTRUNK_PLUGIN_COMMIT]"
     exit-status: 0
 
   herdr-review-plugins-pinned:
     exec: |
-      . "$HOME/.local/share/herdr-workbench/pins"
+      . "$HOME/.local/share/herdr-workshop/pins"
       herdr plugin list --plugin jhochenbaum.hunkdiff | grep -qF "[github:$HUNKDIFF_PLUGIN@$HUNKDIFF_PLUGIN_COMMIT]" &&
         herdr plugin list --plugin annotate | grep -qF "[github:$ANNOTATE_PLUGIN@$ANNOTATE_PLUGIN_COMMIT]"
     exit-status: 0
 
   workshop-installed:
     exec: |
-      herdr plugin list --plugin workshop | grep -qF "[local:$HOME/.local/share/herdr-workbench/plugins/workshop]" &&
+      herdr plugin list --plugin workshop | grep -qF "[local:$HOME/.local/share/herdr-workshop/plugins/workshop]" &&
         "$HOME/.local/bin/workshop" --help 2>&1 | grep -q "^Usage: workshop"
     exit-status: 0
 

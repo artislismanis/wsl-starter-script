@@ -29,17 +29,17 @@ plan() { PATH="$STUBS:${PATH//$REAL_HOME\/.local\/bin:/}" run --separate-stderr 
   done
 }
 
-@test "--workbench adds the groups for what's missing, in install order" {
-  plan --workbench
+@test "--workshop adds the groups for what's missing, in install order" {
+  plan --workshop
   [ "$status" -eq 0 ]
-  echo "$output" | grep -q 'added workflow: needed by 55-workbench (wt)'
-  echo "$output" | grep -q 'added herdr: needed by 55-workbench (herdr)'
-  [ "$(echo "$output" | grep -n '  workflow:' | cut -d: -f1)" -lt "$(echo "$output" | grep -n '  workbench:' | cut -d: -f1)" ]
+  echo "$output" | grep -q 'added workflow: needed by 55-workshop (wt)'
+  echo "$output" | grep -q 'added herdr: needed by 55-workshop (herdr)'
+  [ "$(echo "$output" | grep -n '  workflow:' | cut -d: -f1)" -lt "$(echo "$output" | grep -n '  workshop:' | cut -d: -f1)" ]
 }
 
 @test "a tool that's already there adds nothing" {
   stub wt 0; stub hunk 0; stub herdr 0; stub gh 0; stub fzf 0; stub wl-copy 0; stub jq 0
-  plan --workbench
+  plan --workshop
   [ "$status" -eq 0 ]
   ! echo "$output" | grep -q 'added'
 }
@@ -48,15 +48,15 @@ plan() { PATH="$STUBS:${PATH//$REAL_HOME\/.local\/bin:/}" run --separate-stderr 
   mkdir -p "$HOME/.local/bin"
   printf '#!/bin/sh\n' >"$HOME/.local/bin/wt"
   chmod +x "$HOME/.local/bin/wt"
-  plan --workbench
-  ! echo "$output" | grep -q 'needed by 55-workbench (wt)'
+  plan --workshop
+  ! echo "$output" | grep -q 'needed by 55-workshop (wt)'
 }
 
 @test "presets differ as documented" {
   plan --preset dev
-  ! echo "$output" | grep -qE '  (workflow|docker|workbench):'
+  ! echo "$output" | grep -qE '  (workflow|docker|workshop):'
   plan --preset ai
-  echo "$output" | grep -q '  workbench:'
+  echo "$output" | grep -q '  workshop:'
   ! echo "$output" | grep -qE '  (docker|tailscale):'
   plan --preset full
   echo "$output" | grep -q '  docker:'
@@ -111,7 +111,7 @@ menu() { PATH="${PATH//$REAL_HOME\/.local\/bin:/}" run bash -c "printf '$1' | ./
 @test "menu: a preset goes straight to the plan, and n stops there" {
   menu '3\nn\n'
   [ "$status" -eq 0 ]
-  echo "$output" | grep -q '  workbench:'
+  echo "$output" | grep -q '  workshop:'
   ! echo "$output" | grep -q '━━'
 }
 
@@ -132,7 +132,7 @@ menu() { PATH="${PATH//$REAL_HOME\/.local\/bin:/}" run bash -c "printf '$1' | ./
   plan --preset full --podman
   local order
   order="$(echo "$output" | sed -n 's/.*  order: //p')"
-  [ "$order" = "10-apt-core 20-cli-modern 25-docker-engine 26-podman 28-tailscale 30-shell-zsh 31-shell-history 32-git-config 40-mise 50-claude-code 52-workflow-tools 54-herdr 55-workbench 60-logins" ]
+  [ "$order" = "10-apt-core 20-cli-modern 25-docker-engine 26-podman 28-tailscale 30-shell-zsh 31-shell-history 32-git-config 40-mise 50-claude-code 52-workflow-tools 54-herdr 55-workshop 60-logins" ]
 }
 
 @test "every module declares a known layer" {

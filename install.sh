@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # wsl-starter-script — modular WSL bootstrap.
-# Usage: ./install.sh [--preset NAME|--base|--dev|--claude|--tailscale|--workbench|--logins|--module NAME] [--non-interactive] [--dry-run]
+# Usage: ./install.sh [--preset NAME|--base|--dev|--claude|--tailscale|--workshop|--logins|--module NAME] [--non-interactive] [--dry-run]
 set -euo pipefail
 
 # lib/common.sh re-derives + exports REPO_ROOT itself; we set it here so the
@@ -26,7 +26,7 @@ wsl-starter-script
   ./install.sh --tailscale           Tailscale (private network for SSH and phone access).
   ./install.sh --workflow            worktrunk + hunk (pinned binaries) + gh-stack.
   ./install.sh --herdr               herdr (pinned binary).
-  ./install.sh --workbench           herdr-workbench config, plus any tools above it needs.
+  ./install.sh --workshop           herdr-workshop config, plus any tools above it needs.
   ./install.sh --preset NAME         Saved selection: wsl, dev, ai, full.
   ./install.sh --print-plan          With any of the above: show the plan, change nothing.
   ./install.sh --logins              Log in to the installed tools and set git identity. Re-runnable.
@@ -224,7 +224,7 @@ run_module() {
 # PROVIDES headers: commands, so a tool that's already there adds nothing. The
 # selected groups' modules then run in layer order (_layer_order). GROUP_ORDER
 # only orders the tick list and the plan. See docs/explanation/tool-groups.md.
-GROUP_ORDER=(base core dev stack workflow docker podman tailscale claude herdr workbench logins cleanup)
+GROUP_ORDER=(base core dev stack workflow docker podman tailscale claude herdr workshop logins cleanup)
 declare -A GROUP_MODULES=(
   [base]="05-os-update 00-wsl-base"
   [core]="10-apt-core"
@@ -235,7 +235,7 @@ declare -A GROUP_MODULES=(
   [workflow]="52-workflow-tools"
   [claude]="50-claude-code"
   [herdr]="54-herdr"
-  [workbench]="55-workbench"
+  [workshop]="55-workshop"
   [logins]="60-logins"
   [cleanup]="99-cleanup"
 )
@@ -250,14 +250,14 @@ declare -A GROUP_LABELS=(
   [tailscale]="Tailscale (one distro per WSL VM)"
   [claude]="Claude Code"
   [herdr]="herdr"
-  [workbench]="herdr-workbench config"
+  [workshop]="herdr-workshop config"
   [logins]="Logins and git identity"
 )
 declare -A PRESETS=(
   [wsl]="base core"
   [dev]="base core dev logins"
-  [ai]="base core dev workflow claude herdr workbench logins"
-  [full]="base core dev stack workflow docker tailscale claude herdr workbench logins"
+  [ai]="base core dev workflow claude herdr workshop logins"
+  [full]="base core dev stack workflow docker tailscale claude herdr workshop logins"
 )
 STACK_TOOLS=lazygit,yq,pre-commit,glow,terraform,databricks,azure-cli,poetry
 PLAN_NOTES=()
@@ -389,7 +389,7 @@ interactive_menu() {
   echo "Select what to run:"
   echo "  1) WSL only   (base setup, nothing else)"
   echo "  2) Dev        (terminal + dev tools)"
-  echo "  3) AI         (dev + workflow tools, Claude Code, herdr, workbench)"
+  echo "  3) AI         (dev + workflow tools, Claude Code, herdr, workshop)"
   echo "  4) Full       (AI + Docker, Tailscale, stack-specific tools)"
   echo "  5) Custom     (start from a preset, tick what you want)"
   echo "  6) One module"
@@ -439,7 +439,7 @@ while [ $# -gt 0 ]; do
     --tailscale)        SELECTED+=(tailscale) ;;
     --workflow)         SELECTED+=(workflow) ;;
     --herdr)            SELECTED+=(herdr) ;;
-    --workbench)        SELECTED+=(workbench) ;;
+    --workshop)        SELECTED+=(workshop) ;;
     --preset)
       MODE="${MODE:-groups}"; apply_preset "${2:-none}"; shift ;;
     --print-plan)       PRINT_PLAN=1 ;;

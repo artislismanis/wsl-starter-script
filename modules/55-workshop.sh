@@ -1,42 +1,48 @@
 #!/usr/bin/env bash
 # REQUIRES_ROOT=0
 # LAYER=7
-# DESCRIPTION=Workbench: herdr-workbench config at a pinned commit
+# DESCRIPTION=Workshop: herdr-workshop config at a pinned commit
 # NEEDS=herdr wt hunk gh fzf wl-copy jq node
 # ROLLBACK=# Its own recipe strips its block from ~/.config/worktrunk/config.toml and removes its hooks.
-# ROLLBACK=[ -x "$HOME/.local/share/herdr-workbench/install.sh" ] && "$HOME/.local/share/herdr-workbench/install.sh" --rollback | PATH="$HOME/.local/bin:$PATH" bash
-# ROLLBACK=rm -rf "$HOME/.local/share/herdr-workbench"
+# ROLLBACK=[ -x "$HOME/.local/share/herdr-workshop/install.sh" ] && "$HOME/.local/share/herdr-workshop/install.sh" --rollback | PATH="$HOME/.local/bin:$PATH" bash
+# ROLLBACK=rm -rf "$HOME/.local/share/herdr-workshop"
 # ROLLBACK="$HOME/.local/bin/claude" plugin uninstall worktrunk@my-agent-skills || true
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"
 require_user
 
-WORKBENCH_COMMIT=e8c1acb1832ce1ab3deaf2ff2dda2376eb9d70c5  # bump: git:artislismanis/herdr-workbench
+WORKSHOP_COMMIT=ab2f00eff30349de9a221327940d772d7750753b  # bump: git:artislismanis/herdr-workshop
 
 BIN="$HOME/.local/bin"
-WB_DIR="$HOME/.local/share/herdr-workbench"
+WS_DIR="$HOME/.local/share/herdr-workshop"
 
-# ---- herdr-workbench ----------------------------------------------------------
+# ---- herdr-workshop ----------------------------------------------------------
 # Public repo, so no gh login needed. Detached at the pin; install.sh copies
 # what it needs, so the clone changes nothing until it runs.
-if [ ! -d "$WB_DIR/.git" ]; then
-  retry_run 3 "git clone --quiet https://github.com/artislismanis/herdr-workbench.git '$WB_DIR'"
+# Before the repo was renamed, it was cloned to herdr-workbench. Move that
+# clone rather than clone again; its install.sh then moves the config over.
+OLD_DIR="$HOME/.local/share/herdr-workbench"
+if [ -d "$OLD_DIR/.git" ] && [ ! -e "$WS_DIR" ]; then
+  run "mv '$OLD_DIR' '$WS_DIR'"
+  run "git -C '$WS_DIR' remote set-url origin https://github.com/artislismanis/herdr-workshop.git"
+elif [ ! -d "$WS_DIR/.git" ]; then
+  retry_run 3 "git clone --quiet https://github.com/artislismanis/herdr-workshop.git '$WS_DIR'"
 fi
-if [ "$(git -C "$WB_DIR" rev-parse HEAD 2>/dev/null || true)" = "$WORKBENCH_COMMIT" ]; then
-  skip "herdr-workbench already at ${WORKBENCH_COMMIT:0:12}"
+if [ "$(git -C "$WS_DIR" rev-parse HEAD 2>/dev/null || true)" = "$WORKSHOP_COMMIT" ]; then
+  skip "herdr-workshop already at ${WORKSHOP_COMMIT:0:12}"
 else
-  if ! git -C "$WB_DIR" cat-file -e "$WORKBENCH_COMMIT^{commit}" 2>/dev/null; then
-    retry_run 3 "git -C '$WB_DIR' fetch --quiet origin"
+  if ! git -C "$WS_DIR" cat-file -e "$WORKSHOP_COMMIT^{commit}" 2>/dev/null; then
+    retry_run 3 "git -C '$WS_DIR' fetch --quiet origin"
   fi
-  run "git -C '$WB_DIR' checkout --quiet --detach '$WORKBENCH_COMMIT'"
+  run "git -C '$WS_DIR' checkout --quiet --detach '$WORKSHOP_COMMIT'"
 fi
-if [ "$DRY_RUN" != "1" ] && [ "$(git -C "$WB_DIR" rev-parse HEAD)" != "$WORKBENCH_COMMIT" ]; then
-  die "herdr-workbench is at $(git -C "$WB_DIR" rev-parse HEAD), expected $WORKBENCH_COMMIT"
+if [ "$DRY_RUN" != "1" ] && [ "$(git -C "$WS_DIR" rev-parse HEAD)" != "$WORKSHOP_COMMIT" ]; then
+  die "herdr-workshop is at $(git -C "$WS_DIR" rev-parse HEAD), expected $WORKSHOP_COMMIT"
 fi
 # Our binaries and mise's Node may not be on PATH yet in this shell; install.sh
 # needs herdr, and the hunkdiff plugin's build needs node.
-run "PATH='$BIN:$HOME/.local/share/mise/shims':\"\$PATH\" '$WB_DIR/install.sh'"
+run "PATH='$BIN:$HOME/.local/share/mise/shims':\"\$PATH\" '$WS_DIR/install.sh'"
 
 # ---- worktrunk's Claude plugin --------------------------------------------------
 # Pinned in the my-agent-skills marketplace. Optional: the workbench works
@@ -62,4 +68,4 @@ else
   fi
 fi
 
-ok "Workbench ready: herdr-workbench ${WORKBENCH_COMMIT:0:12}."
+ok "Workshop ready: herdr-workshop ${WORKSHOP_COMMIT:0:12}."

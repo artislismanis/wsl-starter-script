@@ -8,7 +8,7 @@
 # Prints "repo: old -> new" per change. Needs gh (GH_TOKEN) and curl.
 set -euo pipefail
 
-file="${1:-modules/55-workbench.sh}"
+file="${1:-modules/55-workshop.sh}"
 ver_re='^([A-Z_]+)_VERSION=([^ ]+)  # bump: github:([^ ]+) ([^ ]+)$'
 commit_re='^([A-Z_]+)_COMMIT=([0-9a-f]+)  # bump: git:([^ ]+)$'
 

@@ -15,7 +15,7 @@
 --claude              Claude Code + user-global config.
 --tailscale           Tailscale (private network for SSH and phone access). In the full preset.
                       Starts after the reopen when installed right after --base, like --docker.
---workbench           herdr-workbench config, plus any tools it needs. In the ai and full presets.
+--workshop           herdr-workshop config, plus any tools it needs. In the ai and full presets.
 --logins              Log in to the installed tools and set git identity. Re-runnable.
                       Under --non-interactive it only reports.
 --module NAME[,NAME]  Run modules by name, in the order given (see --list).
