@@ -1,7 +1,4 @@
 {
-  "model": "opusplan",
-  "advisorModel": "opus",
-  "effortLevel": "high",
   "hooks": {
     "PostToolUse": [
       {
