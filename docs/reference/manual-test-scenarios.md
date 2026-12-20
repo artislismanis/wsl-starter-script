@@ -159,7 +159,7 @@ grep -c '# >>> wsl-starter:mise >>>' ~/.bashrc           # exactly 1
 ./install.sh --claude
 ```
 
-**Prompts expected:** permission mode (1/2/3); add the my-agent-skills marketplace and install my-claude (Y/n).
+**Prompts expected:** permission mode (1/2/3); add the my-agent-skills marketplace and install my-claude (Y/n); install say-less (Y/n).
 
 **Verify:**
 
@@ -168,6 +168,7 @@ claude --version
 jq . ~/.claude/settings.json                  # valid JSON, permission mode filled in
 test ! -e ~/.claude/CLAUDE.md && echo 'no legacy CLAUDE.md'
 claude plugin list | grep my-claude@my-agent-skills
+sh "$(claude plugin list --json | jq -r '.[] | select(.id == "say-less@my-agent-skills") | .installPath')/hooks/setup.sh" --check   # exits 0
 ls -l ~/.claude/scripts/statusline.sh         # executable
 ls -l ~/.claude/mcp.example.json
 ```

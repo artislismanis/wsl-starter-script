@@ -32,12 +32,13 @@ command:
       - "/ctx:42%/"
 
   my-claude-installed:
-    # CLAUDE_MY_CLAUDE is unset in the scenario, so --non-interactive takes the
-    # default-yes branch.
+    # CLAUDE_MY_CLAUDE and CLAUDE_SAY_LESS are unset in the scenario, so
+    # --non-interactive takes the default-yes branch of both.
     exec: 'claude plugin list --json'
     exit-status: 0
     stdout:
       - '/"my-claude@my-agent-skills"/'
+      - '/"say-less@my-agent-skills"/'
 
 file:
   # The legacy template is gone; my-claude's /my-claude:set-up seeds this

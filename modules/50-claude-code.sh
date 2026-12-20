@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # REQUIRES_ROOT=0
 # LAYER=7
-# DESCRIPTION=Claude Code CLI + user-global settings + statusline + my-claude plugin (optional)
+# DESCRIPTION=Claude Code CLI + user-global settings + statusline + my-claude and say-less plugins (optional)
 # NEEDS=jq
 # PROVIDES=claude
 # ROLLBACK=# Plugin first: the uninstall needs the claude binary that the next lines remove.
+# ROLLBACK="$HOME/.local/bin/claude" plugin uninstall say-less@my-agent-skills || true
+# ROLLBACK=PATH="$HOME/.local/share/mise/shims:$PATH" uv tool uninstall vale || true
 # ROLLBACK="$HOME/.local/bin/claude" plugin uninstall my-claude@my-agent-skills || true
 # ROLLBACK="$HOME/.local/bin/claude" plugin marketplace remove my-agent-skills || true
 # ROLLBACK=# /my-claude:set-up wrote ~/.claude/rules/my-claude/, ~/.claude/.my-claude-selection and maybe ~/.claude/CLAUDE.md (machine-local notes); remove those by hand if wanted.
@@ -65,6 +67,14 @@ case "${CLAUDE_MY_CLAUDE:-unset}" in
   *)          die "CLAUDE_MY_CLAUDE must be one of: 1/yes/true, 0/no/false, or unset (got: ${CLAUDE_MY_CLAUDE})" ;;
 esac
 
+DO_SAY_LESS=0
+case "${CLAUDE_SAY_LESS:-unset}" in
+  1|yes|true) DO_SAY_LESS=1 ;;
+  0|no|false) DO_SAY_LESS=0 ;;
+  unset)      confirm "Install the say-less plugin (prose style and checks), with the packages its hooks need and Vale?" y && DO_SAY_LESS=1 ;;
+  *)          die "CLAUDE_SAY_LESS must be one of: 1/yes/true, 0/no/false, or unset (got: ${CLAUDE_SAY_LESS})" ;;
+esac
+
 # ---- Write ~/.claude/ -------------------------------------------------------
 CLAUDE_DIR="$HOME/.claude"
 SETTINGS="$CLAUDE_DIR/settings.json"
@@ -105,30 +115,50 @@ for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
   fi
 done
 
-# ---- my-claude plugin -------------------------------------------------------
+# ---- Plugins from my-agent-skills -------------------------------------------
 # User-global rules ship in the my-claude plugin, not a CLAUDE.md template, so
 # every machine syncs from one source. CLAUDE_BIN was resolved before the
 # installer ran, so fall back to the installer's fixed path on a fresh box.
-if [ "$DO_MY_CLAUDE" = "1" ]; then
+SAY_LESS_READY=0
+if [ "$DO_MY_CLAUDE" = "1" ] || [ "$DO_SAY_LESS" = "1" ]; then
   MC_BIN="${CLAUDE_BIN:-$HOME/.local/bin/claude}"
   HAVE_MARKETPLACE=0
   HAVE_PLUGIN=0
+  HAVE_SAY_LESS=0
   # Read-only probes; grep without -q so an early exit can't SIGPIPE the
   # producer under pipefail. Skipped when the binary isn't there yet (dry-run
   # on a fresh box), so the preview shows both steps.
   if [ -x "$MC_BIN" ]; then
     "$MC_BIN" plugin marketplace list --json 2>/dev/null | grep '"my-agent-skills"' >/dev/null && HAVE_MARKETPLACE=1
     "$MC_BIN" plugin list --json 2>/dev/null | grep '"my-claude@my-agent-skills"' >/dev/null && HAVE_PLUGIN=1
+    "$MC_BIN" plugin list --json 2>/dev/null | grep '"say-less@my-agent-skills"' >/dev/null && HAVE_SAY_LESS=1
   fi
   if [ "$HAVE_MARKETPLACE" = "1" ]; then
     skip "my-agent-skills marketplace already added"
   elif ! retry_run 3 "'$MC_BIN' plugin marketplace add artislismanis/my-agent-skills"; then
     warn "Couldn't add the my-agent-skills marketplace. Retry by hand: claude plugin marketplace add artislismanis/my-agent-skills"
   fi
-  if [ "$HAVE_PLUGIN" = "1" ]; then
+  if [ "$DO_MY_CLAUDE" != "1" ]; then
+    skip "my-claude plugin not wanted"
+  elif [ "$HAVE_PLUGIN" = "1" ]; then
     skip "my-claude plugin already installed"
   elif ! run "'$MC_BIN' plugin install my-claude@my-agent-skills"; then
     warn "Couldn't install my-claude. Retry by hand: claude plugin install my-claude@my-agent-skills"
+  fi
+  if [ "$DO_SAY_LESS" = "1" ]; then
+    if [ "$HAVE_SAY_LESS" = "1" ]; then
+      skip "say-less plugin already installed"
+    elif ! run "'$MC_BIN' plugin install say-less@my-agent-skills"; then
+      warn "Couldn't install say-less. Retry by hand: claude plugin install say-less@my-agent-skills"
+    fi
+    # Installing the plugin fetches nothing its hooks need, so without this they
+    # fail on every write. Runs each time, as a plugin update can need new packages.
+    # uv and Python come from 40-mise, whose shims may not be on PATH yet here.
+    if run "PATH=\"\$HOME/.local/bin:\$HOME/.local/share/mise/shims:\$PATH\" sh \"\$('$MC_BIN' plugin list --json | jq -r '.[] | select(.id == \"say-less@my-agent-skills\") | .installPath')/hooks/setup.sh\" --vale"; then
+      SAY_LESS_READY=1
+    else
+      warn "say-less is installed but its hooks can't run yet. They need uv and Python 3.12 (./install.sh --module 40-mise). Then run /say-less:set-up in a Claude session."
+    fi
   fi
 fi
 
@@ -143,4 +173,7 @@ echo "  - Settings:  $SETTINGS"
 echo "  - MCP example: $MCP_EXAMPLE"
 if [ "$DO_MY_CLAUDE" = "1" ]; then
   echo "  - Next: ./install.sh --logins, then /my-claude:set-up in a Claude session for the user-global rules."
+fi
+if [ "$SAY_LESS_READY" = "1" ]; then
+  echo "  - say-less: hooks ready. /say-less:set-up in a Claude session picks its options."
 fi

@@ -21,7 +21,7 @@ modules/
   32-git-config.sh      [user] delta as git's pager (only where unset)
   40-mise.sh            [user] mise + selected runtimes + uv + tools (lazygit, yq, ...)
   files/                artefacts modules install (wsl-port-check)
-  50-claude-code.sh     [user] claude-code + ~/.claude/ templates + my-claude plugin
+  50-claude-code.sh     [user] claude-code + ~/.claude/ templates + my-claude and say-less plugins
   52-workflow-tools.sh  [user] worktrunk + hunk (pinned binaries) + gh-stack, optional
   54-herdr.sh           [user] herdr (pinned binary), optional
   55-workshop.sh       [user] herdr-workshop config, optional

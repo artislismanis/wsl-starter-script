@@ -96,6 +96,33 @@ sudo_or_skip() {
   echo "$output" | grep -q 'CLAUDE_MY_CLAUDE must be one of'
 }
 
+@test "CLAUDE_SAY_LESS rejects unknown values" {
+  cd "$REPO_ROOT"
+  CLAUDE_SAY_LESS=maybe NON_INTERACTIVE=1 \
+    run ./install.sh --module 50-claude-code --dry-run
+  [ "$status" -ne 0 ]
+  echo "$output" | grep -q 'CLAUDE_SAY_LESS must be one of'
+}
+
+@test "say-less is installed with the packages its hooks need" {
+  cd "$REPO_ROOT"
+  HOME="$BATS_TEST_TMPDIR" CLAUDE_MY_CLAUDE=0 CLAUDE_SAY_LESS=1 NON_INTERACTIVE=1 \
+    run ./install.sh --module 50-claude-code --dry-run
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -q 'plugin marketplace add artislismanis/my-agent-skills'
+  echo "$output" | grep -q 'plugin install say-less@my-agent-skills'
+  echo "$output" | grep -q 'hooks/setup.sh" --vale'
+  ! echo "$output" | grep -q 'plugin install my-claude@my-agent-skills'
+}
+
+@test "CLAUDE_SAY_LESS=0 leaves say-less out" {
+  cd "$REPO_ROOT"
+  HOME="$BATS_TEST_TMPDIR" CLAUDE_SAY_LESS=0 NON_INTERACTIVE=1 \
+    run ./install.sh --module 50-claude-code --dry-run
+  [ "$status" -eq 0 ]
+  ! echo "$output" | grep -q 'say-less@my-agent-skills'
+}
+
 @test "DOCKER_MODE rejects unknown modes" {
   sudo_or_skip
   cd "$REPO_ROOT"

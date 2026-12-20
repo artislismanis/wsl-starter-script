@@ -44,7 +44,8 @@ Flags:
                       MISE_TOOLS (csv), MISE_<TOOL>_VERSION,
                       DOCKER_MODE, DOCKER_USER,
                       PODMAN_COMPOSE, PODMAN_DOCKER_SHIM,
-                      ZSH_THEME, ZSH_PLUGINS, CLAUDE_PERMISSION_MODE, CLAUDE_MY_CLAUDE.
+                      ZSH_THEME, ZSH_PLUGINS, CLAUDE_PERMISSION_MODE, CLAUDE_MY_CLAUDE,
+                      CLAUDE_SAY_LESS.
                       Full list and defaults in docs/reference/env-vars.md.
   --dry-run           Print what would happen, make no changes.
   -h, --help          This message.

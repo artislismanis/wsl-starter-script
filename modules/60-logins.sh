@@ -74,6 +74,12 @@ if [ -n "$CLAUDE" ] && [ -d "$HOME/.claude/plugins" ] && [ ! -d "$HOME/.claude/r
    && "$CLAUDE" plugin list --json 2>/dev/null | grep '"my-claude@my-agent-skills"' >/dev/null; then
   TODO+=("my-claude rules: /my-claude:set-up in a Claude session")
 fi
+if [ -n "$CLAUDE" ]; then
+  SAY_LESS="$("$CLAUDE" plugin list --json 2>/dev/null | jq -r '.[] | select(.id == "say-less@my-agent-skills") | .installPath' 2>/dev/null || true)"
+  if [ -n "$SAY_LESS" ] && ! PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH" sh "$SAY_LESS/hooks/setup.sh" --check >/dev/null 2>&1; then
+    TODO+=("say-less hooks: /say-less:set-up in a Claude session")
+  fi
+fi
 
 # Optional: only syncs shell history between machines.
 ATUIN="$(_bin atuin "$HOME/.atuin/bin/atuin")"
