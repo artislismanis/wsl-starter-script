@@ -61,4 +61,4 @@ sudo \
 
 ## Adding a new tunable
 
-Name it with one of the forwarded prefixes (`WSL_`, `DOCKER_`, `PODMAN_`, `MISE_`, `CLAUDE_`, `ZSH_`) and it'll be forwarded automatically through the sudo escalation. No edit to `install.sh` needed. If the prefix matches but the var should NOT be forwarded (e.g. a system or SDK variable), add it to the `block_re` regex inside `_collect_forward_assigns`. Details in [`CLAUDE.md` § Privilege split](../../CLAUDE.md).
+Name it with one of the forwarded prefixes (`WSL_`, `DOCKER_`, `PODMAN_`, `MISE_`, `CLAUDE_`, `ZSH_`) and it'll be forwarded automatically through the sudo escalation. No edit to `install.sh` needed. If the prefix matches but the var should NOT be forwarded (e.g. a system or SDK variable), add it to the `block_re` regex inside `_collect_forward_assigns`. Details in [`AGENTS.md` § Privilege split](../../AGENTS.md).

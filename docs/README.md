@@ -29,4 +29,4 @@
 
 ---
 
-Working *on* the repo? [`CLAUDE.md`](../CLAUDE.md) at the root is the contributor-facing companion — internal helper roster, module contract, write-site discipline.
+Working *on* the repo? [`AGENTS.md`](../AGENTS.md) at the root is the contributor-facing companion — internal helper roster, module contract, write-site discipline.

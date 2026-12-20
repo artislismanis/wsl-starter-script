@@ -47,7 +47,7 @@ Group hits by file. End with a one-line summary: `N hits across M files` or `cle
 
 ## Reference
 
-The CLAUDE.md section "`set -e` + trailing `&&` footgun" documents the rule. `write_file_once` and `ensure_block_per_shell` in `lib/idempotent.sh` show the rewrite shape.
+The AGENTS.md section "`set -e` + trailing `&&` footgun" documents the rule. `write_file_once` and `ensure_block_per_shell` in `lib/idempotent.sh` show the rewrite shape.
 
 ## Out of scope
 

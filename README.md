@@ -43,7 +43,7 @@ Full index in [`docs/`](docs/).
 | What's actually installed | [docs/reference/tools.md](docs/reference/tools.md) |
 | Why the project is shaped this way | [docs/explanation/design.md](docs/explanation/design.md) |
 
-Working *on* the repo (adding a module, changing a helper)? [`CLAUDE.md`](CLAUDE.md) is the contributor-facing companion — internal helper roster, module contract, write-site discipline.
+Working *on* the repo (adding a module, changing a helper)? [`AGENTS.md`](AGENTS.md) is the contributor-facing companion — internal helper roster, module contract, write-site discipline.
 
 ## Contributing
 

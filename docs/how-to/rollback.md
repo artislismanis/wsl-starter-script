@@ -23,4 +23,4 @@ The script also emits cross-cutting cleanup at the end:
 
 Add the matching `# ROLLBACK=` line in the same edit. `lint.sh` enforces **presence** (any module with a write-site primitive must have at least one `# ROLLBACK=` header) but cannot verify path-level coverage — reviewers still check that every new path has its own header.
 
-For the dispatcher-side mechanics (how headers are parsed, the paired-write rule, what counts as a write-site) see [`CLAUDE.md` § Rollback parity](../../CLAUDE.md).
+For the dispatcher-side mechanics (how headers are parsed, the paired-write rule, what counts as a write-site) see [`AGENTS.md` § Rollback parity](../../AGENTS.md).

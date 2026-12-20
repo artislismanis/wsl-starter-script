@@ -78,7 +78,7 @@ End with: `<N> modules audited, <K> contract violations`.
 
 ## Reference
 
-`CLAUDE.md` § "Module contract", § "Idempotency discipline", and § "Rollback parity (paired-write rule)" are the source of truth. `.githooks/validate-module-headers` is the lint that enforces header presence. `.claude/skills/new-module/SKILL.md` documents the prefix-range map.
+`AGENTS.md` § "Module contract", § "Idempotency discipline", and § "Rollback parity (paired-write rule)" are the source of truth. `.githooks/validate-module-headers` is the lint that enforces header presence. `.claude/skills/new-module/SKILL.md` documents the prefix-range map.
 
 ## Out of scope
 
