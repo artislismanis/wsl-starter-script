@@ -6,6 +6,8 @@ updates:
       # No fortnightly interval exists; 1st and 15th is the closest cron gets.
       interval: "cron"
       cronjob: "0 6 1,15 * *"
+    cooldown:
+      default-days: 7
     ignore:
       - dependency-name: "*"
         update-types:
