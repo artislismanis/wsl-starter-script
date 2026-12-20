@@ -65,9 +65,29 @@ if [ -n "${MISE_TOOLS:-}" ]; then
   [ ${#unknown[@]} -gt 0 ] && die "MISE_TOOLS contains unknown tool(s): ${unknown[*]}. Valid: ${!TOOL_SPECS[*]}"
 fi
 
+# mise itself: a pinned release, checked against its sha256 before it lands.
+# docs/explanation/design.md#no-hidden-remote-chains
+MISE_RELEASE_VERSION=2026.12.14  # bump: github:jdx/mise mise-v{ver}-linux-{arch}.tar.gz
+MISE_RELEASE_SHA256_X64=96d3df4db1da424866732d9b0c1b7341b9ecc7b8e683268b301369e7bd8321a3
+MISE_RELEASE_SHA256_ARM64=c89d1af453f34a5042d274ea84bba4a4ac31f26ef129f1c7ce0a0d86dbb1e648
+
+# The sha256 of a release we hold no pin for, read from that release's SHASUMS256.txt.
+_mise_sha() {
+  curl -fsSL "https://github.com/jdx/mise/releases/download/v$1/SHASUMS256.txt" \
+    | awk -v f="mise-v$1-linux-$2.tar.gz" '{ sub(/^\.\//, "", $2) } $2 == f { print $1 }'
+}
+
 if ! command_exists mise; then
-  log "Installing mise"
-  run "curl -fsSL https://mise.run | MISE_VERSION=v${MISE_SELF_VERSION:-2026.12.12} sh"  # bump: aqua:jdx/mise
+  ARCH="$(_cpu)" || die "Unsupported CPU: $(uname -m)"
+  mise_ver="${MISE_SELF_VERSION-}"
+  [ -n "$mise_ver" ] || mise_ver="$MISE_RELEASE_VERSION"
+  log "Installing mise $mise_ver"
+  if [ "$mise_ver" = "$MISE_RELEASE_VERSION" ]; then
+    case "$ARCH" in x64) mise_sha=$MISE_RELEASE_SHA256_X64 ;; *) mise_sha=$MISE_RELEASE_SHA256_ARM64 ;; esac
+  else
+    mise_sha="\$(_mise_sha '$mise_ver' '$ARCH')"
+  fi
+  retry_run 3 "_install_release https://github.com/jdx/mise/releases/download/v$mise_ver/mise-v$mise_ver-linux-$ARCH.tar.gz \"$mise_sha\" '$HOME/.local/bin' mise/bin/mise"
 else
   skip "mise already installed"
 fi

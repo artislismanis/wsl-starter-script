@@ -5,6 +5,12 @@ command:
     exec: 'claude --version'
     exit-status: 0
 
+  claude-pinned:
+    exec: |
+      pin="$(sed -n 's/^CLAUDE_VERSION=\([^ ]*\).*/\1/p' "$HOME/wsl-starter-script/modules/50-claude-code.sh")"
+      [ -n "$pin" ] && claude --version | grep -qF "$pin" && [ -L "$HOME/.local/bin/claude" ]
+    exit-status: 0
+
   settings-json-valid:
     exec: 'jq -e . "$HOME/.claude/settings.json"'
     exit-status: 0

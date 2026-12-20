@@ -127,7 +127,7 @@ The `zsh` package itself is installed by `20-cli-modern` (root); this user-phase
 
 | Component | What you get |
 |---|---|
-| [oh-my-zsh](https://ohmyz.sh/) | Plugin framework + theme engine with sensible defaults (ships the `robbyrussell` theme). |
+| [oh-my-zsh](https://ohmyz.sh/) | Plugin framework + theme engine with sensible defaults (ships the `robbyrussell` theme). Cloned at a pinned commit; `omz update` moves it on. |
 | [`zsh-autosuggestions`](https://github.com/zsh-users/zsh-autosuggestions) | Fish-style history-based completion: grayed-out suggestion as you type; `→` accepts. |
 | [`zsh-syntax-highlighting`](https://github.com/zsh-users/zsh-syntax-highlighting) | Commands colored red until valid, quoted strings highlighted, typos caught before Enter. |
 
@@ -148,9 +148,9 @@ Leave either var unset for the defaults: the essembeh question (yes under `--non
 
 | Tool | Key binding / command | What it gives you |
 |---|---|---|
-| [`atuin`](https://atuin.sh/) | `Ctrl+R` (replaces default reverse-search) | Fuzzy, full-text shell history with timestamps, exit codes, cwd; syncs across sessions and (optionally) across machines. Stores history in SQLite, not in `.bash_history`. |
-| [`zoxide`](https://github.com/ajeetdsouza/zoxide) | `z <partial>` / `zi` | "`cd` that learns": `z proj` jumps to the most-frecent directory matching `proj`. `zi` pops an interactive fzf picker. |
-| [`bash-preexec`](https://github.com/rcaloras/bash-preexec) | (infrastructure) | Adds zsh-style `preexec`/`precmd` hooks to bash — atuin needs these to time commands in bash. |
+| [`atuin`](https://atuin.sh/) | `Ctrl+R` (replaces default reverse-search) | Fuzzy, full-text shell history with timestamps, exit codes, cwd; syncs across sessions and (optionally) across machines. Stores history in SQLite, not in `.bash_history`. Pinned release, checked against its sha256, in `~/.local/bin`. |
+| [`zoxide`](https://github.com/ajeetdsouza/zoxide) | `z <partial>` / `zi` | "`cd` that learns": `z proj` jumps to the most-frecent directory matching `proj`. `zi` pops an interactive fzf picker. Pinned release, checked against its sha256, in `~/.local/bin`. Its man pages are not installed. |
+| [`bash-preexec`](https://github.com/rcaloras/bash-preexec) | (infrastructure) | Adds zsh-style `preexec`/`precmd` hooks to bash — atuin needs these to time commands in bash. Pinned release, checked against its sha256. |
 
 Both tools get wired into `~/.bashrc` and `~/.zshrc` through a `wsl-starter:atuin-zoxide` marked block (re-runs don't duplicate).
 
@@ -174,7 +174,7 @@ By default the installer prompts for **node** and **python** only; everything el
 | Deno    | latest               | on request |
 | Bun     | latest               | on request |
 
-Each default is an exact version pinned in `modules/40-mise.sh` (as is every tool below, uv, and mise itself). A fortnightly workflow (`.github/workflows/bump-pins.yml`) opens a PR when upstream moves, staying on the release line shown above; merging it is the review. Override any pin with its `MISE_<NAME>_VERSION` env var. mise records each global tool's checksum in `~/.config/mise/mise.lock` on first install.
+Each default is an exact version pinned in `modules/40-mise.sh` (as is every tool below, and uv). mise itself is a pinned release in the same module, checked against its sha256. A fortnightly workflow (`.github/workflows/bump-pins.yml`) opens a PR when upstream moves, staying on the release line shown above; merging it is the review. Override any pin with its `MISE_<NAME>_VERSION` env var. mise records each global tool's checksum in `~/.config/mise/mise.lock` on first install.
 
 > **Note on the Python install**: mise may print a `Cannot parse Rekor public key … unknown/unsupported algorithm OID` warning while fetching the precompiled build from `astral-sh/python-build-standalone`. This is a [known benign Rekor verification quirk](https://github.com/jdx/mise/issues) — the download still succeeds (look for the `✔` after `python@3.12.x Python 3.12.x`). If you'd rather compile Python from source, run `mise settings python.compile=1` before re-installing.
 
@@ -263,7 +263,7 @@ uv *can* download its own Python builds if you skip the `mise use python@...` st
 
 | Item | Purpose |
 |---|---|
-| `claude` (native installer → `~/.local/bin/claude`) | Anthropic's official coding agent for the terminal. Standalone binary from `https://claude.ai/install.sh` — no Node dependency, independent of any mise-managed runtime. |
+| `claude` (native installer → `~/.local/bin/claude`) | Anthropic's official coding agent for the terminal. Standalone binary pinned to a version and checked against its sha256, with a symlink in `~/.local/bin` to the file in `~/.local/share/claude/versions`. No Node dependency, independent of any mise-managed runtime. |
 | `~/.claude/settings.json` | User-global Claude Code settings with your chosen permission mode (`auto` / `acceptEdits` / `default` / `plan`). Also pins `model=opus`, `advisorModel=opus`, `effortLevel=high`; denies Read and Edit under `/mnt` via `permissions.deny` so Claude can't reach into the Windows filesystem by accident; leaves Claude's sandbox off, because it blocked `gh`, package installs and herdr's socket in normal work; enables `prefersReducedMotion` and the `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` env flag; sets `CLAUDE_CODE_TMPDIR` and `TMPDIR` to `~/.cache/claude-tmp`, because Ubuntu mounts `/tmp` in RAM and agents build test environments in their scratch folders. Workshop reads the same setting for the checks it runs. A user `tmpfiles.d` rule deletes files in that folder untouched for a week, through `systemd-tmpfiles-clean.timer`. Edit the rendered file (or `claude/settings.json.tmpl` before install) to opt out. |
 | `my-claude` plugin (optional, default yes) | Adds the [`my-agent-skills`](https://github.com/artislismanis/my-agent-skills) marketplace and installs `my-claude`, which carries the user-global rules. Run `/my-claude:set-up` in a Claude session to install them into `~/.claude/rules/my-claude/` and seed a machine-local `~/.claude/CLAUDE.md`. `CLAUDE_MY_CLAUDE=0` skips it. |
 | `~/.claude/scripts/statusline.sh` | Custom statusline wired into Claude's TUI. Shows `[model]`, context-window %, total in/out tokens, and 5-hour rate-limit % with reset countdown. Reads the JSON payload Claude pipes in on stdin via `jq` — needs `jq` on `$PATH` (`10-apt-core` installs it; `--claude` warns if missing). Shows the 5-hour and 7-day usage windows with the time left on each, and saves them to `~/.local/state/claude-usage.json` for tools that pace their work. |
