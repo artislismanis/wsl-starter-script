@@ -148,7 +148,7 @@ Leave either var unset for the defaults: the essembeh question (yes under `--non
 
 | Tool | Key binding / command | What it gives you |
 |---|---|---|
-| [`atuin`](https://atuin.sh/) | `Ctrl+R` (replaces default reverse-search) | Fuzzy, full-text shell history with timestamps, exit codes, cwd; syncs across sessions and (optionally) across machines. Stores history in SQLite, not in `.bash_history`. Pinned release, checked against its sha256, in `~/.local/bin`. |
+| [`atuin`](https://atuin.sh/) | `Ctrl+R` (replaces default reverse-search) | Fuzzy, full-text shell history with timestamps, exit codes, cwd; syncs across sessions and (optionally) across machines. Stores history in SQLite, not in `.bash_history`. Pinned release, checked against its sha256, in `~/.local/bin`. `atuin update` exits 1 here. To update: `rm ~/.local/bin/atuin`, pull the newest pins, then `./install.sh --module 31-shell-history`. |
 | [`zoxide`](https://github.com/ajeetdsouza/zoxide) | `z <partial>` / `zi` | "`cd` that learns": `z proj` jumps to the most-frecent directory matching `proj`. `zi` pops an interactive fzf picker. Pinned release, checked against its sha256, in `~/.local/bin`. Its man pages are not installed. |
 | [`bash-preexec`](https://github.com/rcaloras/bash-preexec) | (infrastructure) | Adds zsh-style `preexec`/`precmd` hooks to bash — atuin needs these to time commands in bash. Pinned release, checked against its sha256. |
 
