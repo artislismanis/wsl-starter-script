@@ -41,6 +41,34 @@ hook() {
   done
 }
 
+@test "a guarded file that is a symlink is refused" {
+  export HOME="$BATS_TEST_TMPDIR/home"
+  mkdir -p "$HOME/.claude" "$HOME/dotfiles"
+  echo '{}' > "$HOME/dotfiles/settings.json"
+  ln -s ../dotfiles/settings.json "$HOME/.claude/settings.json"
+  local p
+  for p in "$HOME/.claude/settings.json" "$HOME/dotfiles/settings.json"; do
+    run hook PreToolUse "$p"
+    [ "$status" -eq 2 ] || { echo "let through: $p"; return 1; }
+  done
+}
+
+@test "a path the guard can't resolve is refused" {
+  ln -s loop "$CLAUDE_PROJECT_DIR/loop"
+  run hook PreToolUse "$CLAUDE_PROJECT_DIR/loop"
+  [ "$status" -eq 2 ]
+}
+
+@test "a missing project folder is refused" {
+  local dir
+  for dir in "" "$BATS_TEST_TMPDIR/gone"; do
+    run env CLAUDE_PROJECT_DIR="$dir" "$REPO_ROOT/.claude/hooks/check-edit.sh" pre <<<'{"tool_input": {"file_path": "/x"}}'
+    [ "$status" -eq 2 ] || { echo "let through: [$dir]"; return 1; }
+  done
+  run env -u CLAUDE_PROJECT_DIR "$REPO_ROOT/.claude/hooks/check-edit.sh" pre <<<'{"tool_input": {"file_path": "/x"}}'
+  [ "$status" -eq 2 ]
+}
+
 @test "input the guard can't read is refused" {
   local input
   for input in '' 'not json' '{}' '{"tool_input": {}}'; do
