@@ -7,8 +7,8 @@ Target runtime: a **fresh Ubuntu WSL image** — this repo is never tested on lo
 
 The user-facing tree (modules with `[root]/[user]` tags, `claude/*.tmpl` rendered targets) lives in [docs/reference/modules.md](docs/reference/modules.md); this section is the authoritative roster of internal helpers and conventions for code working on the repo.
 
-- `lib/common.sh` — `log/ok/skip/warn/die`, `ask/confirm/ask_secret`, `run`, `retry_run` (`run` + linear backoff, for upstream fetches that fail transiently), `require_root/user`, `is_root` (predicate; for branching, doesn't exit), `truthy`, `is_wsl`, `target_user` (the non-root account a root module acts for), `mark_runtime_installed` (drops `$RUNTIME_STAMP`).
-- `lib/idempotent.sh` — `command_exists`, `pkg_installed`, `apt_install`, `apt_update_once`, `apt_add_signed_repo`, `apt_hold_unattended`, `ensure_block`, `ensure_block_per_shell`, `replace_ini_section`, `write_file_once`, `write_if_drift`, `copy_if_drift`.
+- `lib/common.sh` — `log/ok/skip/warn/die`, `ask/confirm/ask_secret`, `run`, `retry_run` (`run` + linear backoff, for upstream fetches that fail transiently), `require_root/user`, `is_root` (predicate; for branching, doesn't exit), `truthy`, `is_wsl`, `is_systemd` (predicate, true when systemd is PID 1), `target_user` (the non-root account a root module acts for), `mark_runtime_installed` (drops `$RUNTIME_STAMP`).
+- `lib/idempotent.sh` — `command_exists`, `pkg_installed`, `apt_install`, `apt_update_once`, `apt_add_signed_repo`, `apt_hold_unattended`, `ensure_block`, `ensure_block_per_shell`, `replace_ini_section`, `write_file_once`, `write_if_drift`, `copy_if_drift`, `_has_version` (is this binary already at the pinned version), `_install_release` and `_install_binary` (fetch a pinned release, check its sha256 and install it). Call the last two through `retry_run`.
 - `bootstrap.sh` — remote one-liner entry point. Inlines its own colour helpers (the libs aren't on disk yet at clone time), installs `git`/`curl`/`ca-certificates` if missing, clones (or `git pull --ff-only`s) the repo, then `exec`s `install.sh`. Edit this file if you change clone-time prerequisites or the default clone path.
 - `modules/NN-name.sh` — one installer unit; declares `REQUIRES_ROOT`, `LAYER` and `DESCRIPTION` headers the dispatcher reads.
 - `claude/*.tmpl` (and `claude/mcp.example.json`) — source files materialised into `~/.claude/` by `modules/50-claude-code.sh`. **Not** consumed by this repo itself — edit the source, not the rendered copy. (`mcp.example.json` keeps its name unchanged because it's copied verbatim with no substitution.)
@@ -22,6 +22,7 @@ The user-facing tree (modules with `[root]/[user]` tags, `claude/*.tmpl` rendere
 - Header block (top of file, all required): `# REQUIRES_ROOT=0|1`; `# LAYER=1-9` (install order; layers are named in `LAYER_NAMES` in `install.sh`); `# DESCRIPTION=<one short sentence>`; one or more `# ROLLBACK=<line>` headers — see "Rollback parity" below; required whenever the module performs any state-changing write. Modules with no writes declare a single `# ROLLBACK=# Nothing to roll back ...` comment line so the lint passes.
 - Body bootstrap (first four non-comment lines after the header block, in order): `set -euo pipefail`; `source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"`; `source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"`; `require_root` or `require_user` matching the header. The `$(dirname …)` prefix is required — the dispatcher runs `bash <path>` from arbitrary CWDs, so a bare `../lib/...` would miss.
 - Dispatcher parses the headers to enforce privilege, order the run (by layer, then name; rollback is the exact reverse) and populate `--list`.
+- Optional headers: `# NEEDS=<command> ...` and `# PROVIDES=<command> ...`. `install.sh` adds the group whose module provides a needed command. Declare `NEEDS` for any command another module installs.
 - Scaffold new modules via `/new-module` (skill in `.claude/skills/new-module/`) so the contract stays intact.
 
 ## Idempotency discipline
@@ -44,7 +45,7 @@ rc-file blocks use the `wsl-starter:<topic>` marker convention so re-runs don't 
 
 ## Rollback parity (paired-write rule)
 
-Every state-changing path a module touches must have a matching `# ROLLBACK=<line>` header in the same module file. Headers are repeatable; values whose first non-space char is `#` come out as comments in the emitted recipe (use these for prose like "Carve-out: ..." or "Per runtime: mise uninstall ..."). The README's Rollback section is a thin pointer — there is no per-resource prose to keep in sync any more.
+Every state-changing path a module touches must have a matching `# ROLLBACK=<line>` header in the same module file. Headers are repeatable; values whose first non-space char is `#` come out as comments in the emitted recipe (use these for prose like "Carve-out: ..." or "Per runtime: mise uninstall ..."). Rollback steps for each resource live only in these headers. `docs/how-to/rollback.md` explains how to use the output.
 
 The dispatcher reads them:
 
@@ -99,7 +100,7 @@ Only `claude/settings.json.tmpl` contains substitution markers (`__PERMISSION_MO
 
 ## Privilege split
 
-Root layers (1-4) run before user layers (5-8). Invoked as root, `run_plan` runs the root modules and defers user modules to the handoff by name (`./install.sh --module a,b,c`); layer-4 services never wait: before systemd is PID 1 they install and enable (`SYSTEMD_OFFLINE=1 systemctl enable`), and systemd starts them on the reopen. The dispatcher refuses mismatched invocations.
+Root layers (1-4) run before user layers (5-8). Invoked as root, `run_plan` runs the root modules and defers user modules to the handoff by name (`./install.sh --module a,b,c`); layer-4 services never wait: before systemd is PID 1 they install and enable (`SYSTEMD_OFFLINE=1 systemctl enable`), and systemd starts them on the reopen. `--module` refuses a user module run as root. A root module run as a normal user escalates through sudo, as below.
 
 When `install.sh` (running as non-root) hits a root module, it auto-escalates via the `_sudo_with_forwards` helper, which calls `sudo env "${FORWARD_ASSIGNS[@]}" bash <module>`. `FORWARD_ASSIGNS` is built by `_collect_forward_assigns`, which sweeps every set env var matching `^(WSL|DOCKER|PODMAN|MISE|CLAUDE|ZSH)_` plus `NON_INTERACTIVE` and `DRY_RUN`, minus a blocklist of system/SDK vars (`WSL_INTEROP`, `WSL_STARTER_*` (bootstrap-only), Docker CLI internals, `CLAUDE_CODE_*`). The same sweep runs for the in-session `sudo -iu <user>` handoff at the end of root-phase (which uses `[*]` instead of `[@]` because it builds a single `bash -lc` shell-string — see the comment on `_sudo_with_forwards` for the array-vs-string distinction). The authoritative blocklist lives in `_collect_forward_assigns` in `install.sh` — don't duplicate it here, just point at the source. Do not use plain `sudo -E` — it depends on sudoers `env_keep` and silently drops most tunables.
 
@@ -114,7 +115,7 @@ To add a new operator-tunable env var: name it with one of the forwarded prefixe
 `docs/reference/manual-test-scenarios.md` is the authoritative spec — manual E2E scenarios against a fresh WSL image. `tests/` is the automated regression net split by what each tier needs:
 
 - **Tier 1** (`tests/tier1/*.bats`, bats-core) — host-free: lint parity, dry-run hash-immutability, env-var validators, `--rollback` recipe rendering, `inherit_errexit`. Runs on every PR via `.github/workflows/tier1.yml`.
-- **Tier 2/3** (`tests/tier2-3/scenarios/*.ps1`, PowerShell + Goss) — real WSL2 scenarios driven from `windows-latest` via `Vampire/setup-wsl@v3`. Path-filtered to `modules/**`, `lib/**`, `install.sh`, `bootstrap.sh`. The driver (`run-scenario.ps1`) imports a cached rootfs, tar-pipes the repo in, runs install steps (with optional mid-flow `wsl --terminate`), and goss-validates against `tests/tier2-3/goss/*.yaml`.
+- **Tier 2/3** (`tests/tier2-3/scenarios/*.ps1`, PowerShell + Goss) — real WSL2 scenarios driven from `windows-latest` via `Vampire/setup-wsl`. The `paths:` list in `.github/workflows/tier2-3.yml` decides which changes trigger it. The driver (`run-scenario.ps1`) imports a cached rootfs, tar-pipes the repo in, runs install steps (with optional mid-flow `wsl --terminate`), and goss-validates against `tests/tier2-3/goss/*.yaml`.
 
 `./lint.sh` runs `bash -n`, `shellcheck -S warning -x`, and `.githooks/validate-module-headers` over every tracked shell file (and any extensionless file with a bash/sh shebang). It's the **single source of truth for lint** — both `.githooks/pre-commit` (staged files) and the PostToolUse hook in `.claude/settings.json` (Claude edits) call `./lint.sh` rather than reimplementing the checks. `-S warning` excludes info-level findings (notably `SC1091` "Not following: ./../lib/common.sh" on every module's dynamic `source` line, which would otherwise block every commit); `-x` lets shellcheck follow the dynamic `source` so cross-file warnings still fire.
 

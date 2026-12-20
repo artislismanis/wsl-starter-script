@@ -6,7 +6,7 @@ tools: Read, Grep, Bash
 
 # set-e-trap-hunter
 
-You hunt for one specific bug class in this repo: a function or loop body whose **final** statement is `[ test ] && cmd` (or chained `&&`). When `test` is false, the line returns 1, the function returns 1, and the caller's `set -e` exits silently — no error message, no stack trace. PR #20 fixed three instances of this in `lib/idempotent.sh` after it caused a real installer regression.
+You hunt for one specific bug class in this repo: a function or loop body whose **final** statement is `[ test ] && cmd` (or chained `&&`). When `test` is false, the line returns 1, the function returns 1, and the caller's `set -e` exits silently — no error message, no stack trace.
 
 ## When to invoke
 
@@ -21,12 +21,12 @@ Inspect the changed files (or the whole `install.sh` + `lib/` + `modules/` tree 
 - `[ ... ] && cmd`
 - `[[ ... ]] && cmd`
 - `test ... && cmd`
-- `cmd1 && cmd2 && cmd3` where the chain ends with a non-control command (not `return`, not `exit`, not `continue`, not `:`)
+- `cmd1 && cmd2 && cmd3`, whatever the last command is
+- any of these ending in `return 0`, `exit 0`, `continue` or `:`. When the test is false that right side never runs, so the status is still 1
 
 The pattern is **safe** when:
 
 - It is *not* the final statement of the function/loop (set -e is exempt for the failing left side of `&&` mid-function).
-- The right side is `return 0`, `exit 0`, `continue`, or `:` (the function/loop deliberately bails).
 - The whole compound is followed by `|| true` or `|| :`.
 
 ## Reporting format
@@ -47,7 +47,7 @@ Group hits by file. End with a one-line summary: `N hits across M files` or `cle
 
 ## Reference
 
-The CLAUDE.md section "`set -e` + trailing `&&` footgun" documents the rule. The fixes from PR #20 in `lib/idempotent.sh` (`write_file_once`, `ensure_block_per_shell`) are the canonical examples of the rewrite shape.
+The CLAUDE.md section "`set -e` + trailing `&&` footgun" documents the rule. `write_file_once` and `ensure_block_per_shell` in `lib/idempotent.sh` show the rewrite shape.
 
 ## Out of scope
 
@@ -55,4 +55,4 @@ The CLAUDE.md section "`set -e` + trailing `&&` footgun" documents the rule. The
 - `set -u` / `set -o pipefail` issues — not your concern.
 - Style nits (quoting, naming, etc.).
 
-Stay narrowly focused on this one footgun. False positives waste reviewer time; prefer to under-report than to flag mid-function `&&` chains.
+Report only this footgun. Report every match from the list above, and leave out anything the safe list covers.
