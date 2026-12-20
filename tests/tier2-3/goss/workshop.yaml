@@ -34,7 +34,7 @@ command:
   gh-stack-skill-pinned:
     exec: |
       pin="$(sed -n 's/^GH_STACK_VERSION=\([^ ]*\).*/\1/p' "$HOME/wsl-starter-script/modules/52-workflow-tools.sh")"
-      grep -qx "    github-pinned: v$pin" "$HOME/.claude/skills/gh-stack/SKILL.md"
+      [ -f "$HOME/.claude/skills/gh-stack/SKILL.md" ] && grep -qx "$pin" "$HOME/.claude/skills/gh-stack/.wsl-starter-pin"
     exit-status: 0
 
   workshop-at-pin:

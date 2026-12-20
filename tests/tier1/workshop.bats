@@ -54,10 +54,11 @@ MOD=modules/52-workflow-tools.sh
   grep -qE '^WT_SHA256=[0-9a-f]{64}$' "$MOD"
   grep -qE '^HUNK_VERSION=[0-9.]+  # bump: github:modem-dev/hunk [^ ]+$' "$MOD"
   grep -qE '^HUNK_SHA256=[0-9a-f]{64}$' "$MOD"
+  grep -qE '^GH_STACK_SKILL_SHA256=[0-9a-f]{64}  # bump: source:github/gh-stack$' "$MOD"
   grep -qE '^WORKSHOP_COMMIT=[0-9a-f]{40}  # bump: git:artislismanis/herdr-workshop$' modules/55-workshop.sh
 }
 
-@test "bump-binaries.sh moves a version with its sha256, and a commit" {
+@test "bump-binaries.sh moves a version with its sha256s, and a commit" {
   local stubs="$BATS_TEST_TMPDIR/bin" f="$BATS_TEST_TMPDIR/mod.sh"
   mkdir -p "$stubs"
   cat >"$stubs/gh" <<'STUB'
@@ -70,13 +71,15 @@ STUB
   # curl -fsSL -o <file> <url>: the "asset" is the URL itself.
   printf '#!/usr/bin/env bash\nprintf %%s "$4" >"$3"\n' >"$stubs/curl"
   chmod +x "$stubs/gh" "$stubs/curl"
-  printf 'X_VERSION=1.0.0  # bump: github:o/tool tool.tar.gz\nX_SHA256=old\nC_COMMIT=%s  # bump: git:o/cfg\n' \
+  printf 'X_VERSION=1.0.0  # bump: github:o/tool tool.tar.gz\nX_SHA256=old\nX_SKILL_SHA256=abc  # bump: source:o/tool\nC_COMMIT=%s  # bump: git:o/cfg\n' \
     "$(printf 'a%.0s' {1..40})" >"$f"
   PATH="$stubs:$PATH" run "$REPO_ROOT/.github/bump-binaries.sh" "$f"
   [ "$status" -eq 0 ]
   grep -qx 'X_VERSION=2.0.0  # bump: github:o/tool tool.tar.gz' "$f"
   want="$(printf %s https://github.com/o/tool/releases/download/v2.0.0/tool.tar.gz | sha256sum | cut -d' ' -f1)"
   grep -qx "X_SHA256=$want" "$f"
+  want="$(printf %s https://github.com/o/tool/archive/refs/tags/v2.0.0.tar.gz | sha256sum | cut -d' ' -f1)"
+  grep -qx "X_SKILL_SHA256=$want  # bump: source:o/tool" "$f"
   grep -qx "C_COMMIT=$(printf 'b%.0s' {1..40})  # bump: git:o/cfg" "$f"
   echo "$output" | grep -q 'o/tool: 1.0.0 -> 2.0.0'
 }

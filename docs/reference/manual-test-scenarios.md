@@ -712,7 +712,7 @@ env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin herdr --version  # the pin
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin wt --version     # same
 env -i HOME=$HOME PATH=$HOME/.local/bin:/usr/bin:/bin hunk --version   # same
 gh stack --version                                                     # the pinned gh-stack (needs gh from --dev)
-grep github-pinned ~/.claude/skills/gh-stack/SKILL.md                  # the same tag
+cat ~/.claude/skills/gh-stack/.wsl-starter-pin                         # the same version
 ~/.local/share/herdr-workshop/install.sh --check                      # exit 0
 ./install.sh --workshop                                               # re-run: everything reported as already present
 ```
