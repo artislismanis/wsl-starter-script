@@ -82,7 +82,7 @@ MODULE_FILES=()
 for f in "${FILTERED[@]}"; do
   # Accept both relative (modules/foo.sh, from `git ls-files` or staged paths)
   # and absolute (/.../modules/foo.sh, from the PostToolUse hook's
-  # CLAUDE_FILE_PATHS which is typically absolute) forms.
+  # file_path, which is absolute) forms.
   case "$f" in modules/*.sh|*/modules/*.sh) MODULE_FILES+=("$f") ;; esac
 done
 if [ "${#MODULE_FILES[@]}" -gt 0 ]; then

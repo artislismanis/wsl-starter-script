@@ -6,7 +6,7 @@ Two surfaces. [`tests/README.md`](../../tests/README.md) has the full tier map; 
 
 Lint parity, dry-run hash-immutability, env-var validation, rollback recipe rendering, `inherit_errexit`. Runs in CI on every PR via `.github/workflows/tier1.yml`.
 
-Locally — `./dev-setup.sh` from the repo root installs the prerequisites (`bats`, `shellcheck`, `dos2unix`) and enables the pre-commit hook:
+Locally — `./dev-setup.sh` from the repo root installs the prerequisites (`bats`, `shellcheck`, `dos2unix`, `jq`) and enables the pre-commit hook:
 
 ```bash
 ./dev-setup.sh
