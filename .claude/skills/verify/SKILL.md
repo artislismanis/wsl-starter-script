@@ -13,7 +13,7 @@ Run `./lint.sh` and `./tests/tier1/run.sh`. Both must pass.
 
 Check Docker works with `docker info`. Where it fails, stop. Say the module is untried and name the Tier 2/3 scenario that covers it. Never call it done.
 
-Find the scenario with `grep -l <module-name> tests/tier2-3/scenarios/*.ps1`.
+Scenarios call a group flag. Find the flag that installs the module in `./install.sh --help`, such as `--dev` for `31-shell-history`. Then run `grep -lE -- "<flag>|<module-name>" tests/tier2-3/scenarios/*.ps1`.
 
 ## The steps
 
