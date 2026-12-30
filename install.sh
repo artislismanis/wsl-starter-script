@@ -259,7 +259,7 @@ declare -A PRESETS=(
   [ai]="base core dev workflow claude herdr workshop logins"
   [full]="base core dev stack workflow docker tailscale claude herdr workshop logins"
 )
-STACK_TOOLS=lazygit,yq,pre-commit,glow,terraform,databricks,azure-cli,poetry
+STACK_TOOLS=lazygit,yq,pre-commit,glow,magic-wormhole,terraform,databricks,azure-cli,poetry
 PLAN_NOTES=()
 
 _selected() {
