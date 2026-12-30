@@ -52,14 +52,14 @@ bash <(curl -fsSL https://raw.githubusercontent.com/artislismanis/wsl-starter-sc
 
 This installs `git`/`curl` if missing, clones the repo to `/root/wsl-starter-script`, then hands off to `install.sh` with the interactive menu.
 
-Pick a preset, or **Custom** to change what it includes. The installer shows the plan, then prompts for:
+Pick choice `3`, the `ai` preset. It includes Claude Code. To change what a preset installs, pick **Custom**. The installer shows the plan, then prompts for:
 
 - Username and password for the non-root user
 - Hostname
 - DNS (Cloudflare / Google / keep-existing)
 - A few opt-out flags (Windows PATH appending, automount metadata, `chsh` to zsh, `uv`)
 - Languages to install via mise (node + python prompted by default; others gated behind a "show other runtimes?" prompt)
-- Claude Code permission mode (`default` / `acceptEdits` / `plan`)
+- Claude Code permission mode (`auto` (the default) / `acceptEdits` / `default` / `plan`)
 
 When the root phase finishes the installer offers to **continue in the same WSL session as the new user** via `sudo -iu`. Accept it — dev/claude modules run right away with no reopen.
 

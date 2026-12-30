@@ -6,7 +6,8 @@
 # ROLLBACK=sudo chsh -s /bin/bash "$USER"
 # ROLLBACK=rm -rf "$HOME/.oh-my-zsh"
 # ROLLBACK=# ~/.zshrc has ZSH_THEME / plugins=() lines edited in place (outside any wsl-starter:* fence).
-# ROLLBACK=#   Simplest unwind: 'rm -f ~/.zshrc' (oh-my-zsh re-creates it on next install).
+# ROLLBACK=#   For a fresh setup remove ~/.zshrc and ~/.oh-my-zsh, then re-run --dev (and --workflow for wt).
+# ROLLBACK=#   This loses your own edits, so read docs/how-to/rollback.md first.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/idempotent.sh"

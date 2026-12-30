@@ -69,6 +69,33 @@ load helpers
   ! echo "$output" | grep -q 'wsl-starter:fzf'
 }
 
+@test "rollback guide: the zsh reset removes both before the re-run" {
+  local steps work="$BATS_TEST_TMPDIR/repo" home="$BATS_TEST_TMPDIR/home"
+  steps="$(sed -n '/^## Carve-outs/,/^## When/p' "$REPO_ROOT/docs/how-to/rollback.md" \
+    | sed -n '/^ *```sh$/,/^ *```$/{/```/!p}')"
+  mkdir -p "$work" "$home/.oh-my-zsh/custom"
+  echo 'alias mine=ls' > "$home/.zshrc"
+  cat > "$work/install.sh" <<'STUB'
+#!/usr/bin/env bash
+[ ! -e "$HOME/.zshrc" ] && [ ! -e "$HOME/.oh-my-zsh" ] && echo "clean re-run: $*"
+STUB
+  chmod +x "$work/install.sh"
+  cd "$work"
+  HOME="$home" run bash -euc "$steps"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"clean re-run: --dev"* ]]
+  grep -qx 'alias mine=ls' "$home/.zshrc.bak"
+}
+
+@test "rollback 30-shell-zsh: the reset advice names both paths and stays a comment" {
+  cd "$REPO_ROOT"
+  run ./install.sh --rollback 30-shell-zsh
+  [ "$status" -eq 0 ]
+  echo "$output" | grep -q '^#.*remove ~/.zshrc and ~/.oh-my-zsh'
+  echo "$output" | grep -q '^#.*--dev.*--workflow'
+  ! echo "$output" | grep -v '^#' | grep -q 'zshrc'
+}
+
 @test "rollback (no target) is the exact reverse of install order" {
   cd "$REPO_ROOT"
   run ./install.sh --list
