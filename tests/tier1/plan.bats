@@ -115,6 +115,26 @@ menu() { PATH="${PATH//$REAL_HOME\/.local\/bin:/}" run bash -c "printf '$1' | ./
   ! echo "$output" | grep -q '━━'
 }
 
+@test "the README quick start installs Claude Code" {
+  local preset
+  preset="$(sed -n 's/.*bootstrap\.sh) --preset \([a-z]*\).*/\1/p' README.md)"
+  plan --preset "$preset"
+  echo "$output" | grep -q 'order: .*50-claude-code'
+}
+
+step2() { sed -n '/^## 2\./,/^## 3\./p' docs/tutorials/getting-started.md; }
+
+@test "the tutorial's menu choice installs Claude Code" {
+  local choice
+  choice="$(step2 | sed -n 's/.*choice `\([0-9]\)`.*/\1/p')"
+  menu "$choice\nn\n"
+  echo "$output" | grep -q 'order: .*50-claude-code'
+}
+
+@test "the tutorial lists the permission modes, auto as the default" {
+  step2 | grep -qF '`auto` (the default) / `acceptEdits` / `default` / `plan`'
+}
+
 @test "menu: Custom starts from a preset and toggles by number" {
   menu '5\ndev\n7\n\nn\n'
   [ "$status" -eq 0 ]
