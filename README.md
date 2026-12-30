@@ -9,10 +9,12 @@ Replaces my older [base](https://gist.github.com/artislismanis/ac78234ef067e782e
 On a fresh WSL distro (still as root):
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/artislismanis/wsl-starter-script/main/bootstrap.sh) --preset dev
+bash <(curl -fsSL https://raw.githubusercontent.com/artislismanis/wsl-starter-script/main/bootstrap.sh) --preset ai
 ```
 
-Or interactively — drop `--preset dev` for a menu. The full walk-through (creating the distro from PowerShell, picking modules, reopening as the new user) is in [docs/tutorials/getting-started.md](docs/tutorials/getting-started.md).
+The `ai` preset installs Claude Code and the dev tools. It also installs the workflow tools, herdr and the workshop config. Then it helps you sign in and set your git name. The `dev` preset does not install Claude Code.
+
+Or interactively — drop `--preset ai` for a menu. The full walk-through (creating the distro from PowerShell, picking modules, reopening as the new user) is in [docs/tutorials/getting-started.md](docs/tutorials/getting-started.md).
 
 ## What you get
 
