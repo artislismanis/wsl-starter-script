@@ -529,7 +529,7 @@ Flag-edge-case spot checks (no-op outside the parser):
 
 ## Scenario 14 — env-var validation (no fresh image needed)
 
-These are pure validators that run inside dry-run; safe on any host.
+No step writes before its bad value is rejected. Keep `--dry-run` where a step has it.
 
 ```bash
 # WSL_USER must match useradd NAME_REGEX. Bad input names itself in the error.
@@ -540,7 +540,7 @@ sudo WSL_USER='Bad!User' bash modules/00-wsl-base.sh; echo "exit=$?"        # ex
 
 # WSL_APT_UPGRADE accepts 1/yes/true | 0/no/false | unset. Empty falls through
 # to prompt (treated as unset). Garbage dies cleanly.
-sudo WSL_APT_UPGRADE=garbage bash modules/00-wsl-base.sh; echo "exit=$?"    # exit=1
+sudo WSL_APT_UPGRADE=garbage bash modules/05-os-update.sh; echo "exit=$?"   # exit=1
 
 # MISE_<LANG>_VERSION must be alnum/dot/dash/underscore/plus only — anything
 # else would land in the `mise use -g node@<value>` shell string.
@@ -691,9 +691,8 @@ Scenario 11d covers the fast-forward happy path. Confirm the bootstrap refuses t
 
 ```bash
 cd /root/wsl-starter-script
-git commit --allow-empty -m 'local divergence'        # local HEAD ahead of origin in a way ff can't resolve
-# Force divergence by also rewinding to before upstream tip:
-git reset --hard HEAD~1 && git commit --allow-empty -m 'sideways'
+git reset --hard HEAD~1                               # drop the upstream tip, so origin has a commit the clone lacks
+git -c user.name=test -c user.email=test@example.com commit --allow-empty -m 'local divergence'   # a commit origin lacks
 bash <(curl -fsSL https://raw.githubusercontent.com/artislismanis/wsl-starter-script/main/bootstrap.sh) --list
 echo "exit=$?"                                         # non-zero; clear error
 ```
