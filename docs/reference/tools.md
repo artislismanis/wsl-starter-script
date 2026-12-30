@@ -214,7 +214,7 @@ mise also manages **env vars** and **tasks** per project — see `mise set KEY=v
 
 ### Tools installed through mise
 
-After the runtimes, the module offers a set of standalone tools. mise pulls prebuilt release binaries, so there are no extra apt repos and no root; each is pinned (see above). Prompts mirror the runtimes: the everyday tools default to yes, the extra tools (terraform, databricks, azure-cli, poetry) sit behind a "Show extra tools?" prompt. Override with `MISE_TOOLS="lazygit,terraform"`; setting it replaces the prompts entirely, so list every tool you want.
+After the runtimes, the module offers a set of standalone tools. mise pulls prebuilt release binaries, but `wormhole` and `azure-cli` install through `uvx`. There are no extra apt repos and no root; each is pinned (see above). Prompts mirror the runtimes: the everyday tools default to yes, the extra tools (terraform, databricks, azure-cli, poetry) sit behind a "Show extra tools?" prompt. Override with `MISE_TOOLS="lazygit,terraform"`; setting it replaces the prompts entirely, so list every tool you want.
 
 | Tool | `MISE_TOOLS` key | Prompted by default | Why |
 |---|---|---|---|
