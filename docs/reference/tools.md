@@ -222,10 +222,10 @@ After the runtimes, the module offers a set of standalone tools. mise pulls preb
 | [`yq`](https://github.com/mikefarah/yq) | `yq` | **yes** | jq for YAML, TOML and XML (`yq '.jobs' ci.yml`). |
 | [`pre-commit`](https://pre-commit.com/) | `pre-commit` | **yes** | Git hook manager; `pre-commit install` in a repo with a `.pre-commit-config.yaml`. |
 | [`glow`](https://github.com/charmbracelet/glow) | `glow` | **yes** | Renders markdown in the terminal (`glow README.md`). |
+| [`wormhole`](https://github.com/magic-wormhole/magic-wormhole) | `magic-wormhole` | **yes** | Sends files between machines with a one-time code. Needs `uv`: the module skips it with a warning if you declined `uv`. |
 | [`terraform`](https://github.com/hashicorp/terraform) | `terraform` | on request | Infrastructure as code. |
 | [Databricks CLI](https://github.com/databricks/cli) (`databricks`) | `databricks` | on request | Workspaces, jobs, bundles. |
 | [Azure CLI](https://learn.microsoft.com/cli/azure/) (`az`) | `azure-cli` | on request | Also installs the `azure-devops` extension (`az devops`, `az repos`, `az pipelines`, `az boards`). mise's only Linux backend for it is a pipx/uvx Python install, so it needs `uv` (the module skips it with a warning if you declined uv) and is slower than the rest. |
-
 | [`poetry`](https://python-poetry.org/) | `poetry` | on request | For repos that use Poetry; uv is the default. |
 
 `bat` (the `cat` replacement) is not here: it comes from apt in `20-cli-modern`.

@@ -71,6 +71,17 @@ plan() { PATH="$STUBS:${PATH//$REAL_HOME\/.local\/bin:/}" run --separate-stderr 
   echo "$output" | grep -q 'MISE_TOOLS=lazygit$'
 }
 
+@test "--preset full plans every tool in TOOL_SPECS" {
+  local keys key
+  keys="$(sed -n '/^declare -A TOOL_SPECS=(/,/^)/s/^  \[\([^]]*\)\]=.*/\1/p' modules/40-mise.sh)"
+  [ -n "$keys" ]
+  MISE_TOOLS= plan --preset full
+  [ "$status" -eq 0 ]
+  for key in $keys; do
+    echo "$output" | grep -qE "MISE_TOOLS=(.*,)?$key(,|\$)" || { echo "STACK_TOOLS lacks $key"; return 1; }
+  done
+}
+
 @test "--all is gone" {
   plan --all
   [ "$status" -ne 0 ]

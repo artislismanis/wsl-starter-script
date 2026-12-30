@@ -192,8 +192,8 @@ fi
 
 for t in "${tools[@]}"; do
   [ -z "$t" ] && continue
-  if [ "$t" = azure-cli ] && [ "$DRY_RUN" != "1" ] && ! "$MISE_BIN" which uv >/dev/null 2>&1 && ! command_exists uv; then
-    warn "azure-cli needs uv (mise installs it via uvx); skipping. Install uv and re-run."
+  if [[ "$t" == @(azure-cli|magic-wormhole) ]] && [ "$DRY_RUN" != "1" ] && ! "$MISE_BIN" which uv >/dev/null 2>&1 && ! command_exists uv; then
+    warn "$t needs uv (mise installs it via uvx); skipping. Install uv and re-run."
     continue
   fi
   log "mise use -g ${TOOL_SPECS[$t]}"
