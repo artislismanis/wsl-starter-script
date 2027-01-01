@@ -17,9 +17,9 @@ require_user
 # Each tool is a pinned release, checked against its sha256 before it lands.
 # The musl builds are static, so they run on Ubuntu releases older than 24.04.
 # docs/explanation/design.md#no-hidden-remote-chains
-ATUIN_VERSION=18.29.0  # bump: github:atuinsh/atuin atuin-{cpu}-unknown-linux-musl.tar.gz
-ATUIN_SHA256_X64=69b19c4b4eed11dcea413d1b43364cb0b31b649b9fc82ebd16d55b1f7e03eb74
-ATUIN_SHA256_ARM64=1bd68ef35b39188d004664b5a66227f7fe2c73b599fdf5b4dfca0589fccd7b3c
+ATUIN_VERSION=18.30.1  # bump: github:atuinsh/atuin atuin-{cpu}-unknown-linux-musl.tar.gz
+ATUIN_SHA256_X64=1862036655b3aa6d36089a007972654a07033546036a7e9a3f8f2eabf9b6fce8
+ATUIN_SHA256_ARM64=b209c8802e187537c062417b4c6c6b7dd7a58b9542e605835379df687b4c4600
 ZOXIDE_VERSION=0.11.0  # bump: github:ajeetdsouza/zoxide zoxide-{ver}-{cpu}-unknown-linux-musl.tar.gz
 ZOXIDE_SHA256_X64=566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0
 ZOXIDE_SHA256_ARM64=e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5

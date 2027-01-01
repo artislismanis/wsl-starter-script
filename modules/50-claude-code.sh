@@ -29,9 +29,9 @@ require_user
 # native installer makes: a versioned file with a symlink in ~/.local/bin. It is
 # independent of any mise-managed node version's per-prefix npm globals.
 # docs/explanation/design.md#no-hidden-remote-chains
-CLAUDE_VERSION=2.1.353  # bump: claude
-CLAUDE_SHA256_X64=6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399
-CLAUDE_SHA256_ARM64=c0a351036fc325af165946ea617f801764388bfa24adf211f778fcbcefb5b75c
+CLAUDE_VERSION=2.1.358  # bump: claude
+CLAUDE_SHA256_X64=b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5
+CLAUDE_SHA256_ARM64=8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401
 CLAUDE_BIN=""
 command_exists claude && CLAUDE_BIN="$(command -v claude)"
 [ -z "$CLAUDE_BIN" ] && [ -x "$HOME/.local/bin/claude" ] && CLAUDE_BIN="$HOME/.local/bin/claude"
