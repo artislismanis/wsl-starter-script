@@ -35,7 +35,7 @@ _check_safe() {
 # oh-my-zsh has no releases or tags. A full commit is the pin, so there is no sha256.
 # The git settings match its own installer, so `omz update` works.
 # docs/explanation/design.md#no-hidden-remote-chains
-OMZ_COMMIT=00c141115932577ef6b619e18e9238bf3ffdb283  # bump: git:ohmyzsh/ohmyzsh
+OMZ_COMMIT=632ed7fc4db05c69070e0aae261a16c0401ce89a  # bump: git:ohmyzsh/ohmyzsh
 
 _omz_clone() {
   local dir="$1" commit="$2"

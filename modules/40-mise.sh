@@ -42,10 +42,10 @@ done < <(compgen -v | grep -E '^MISE_[A-Z_]+_VERSION$' || true)
 # Tools: MISE_TOOLS (comma-separated) overrides the prompts further down.
 # Parsed here so a typo fails fast, same as the version checks above.
 declare -A TOOL_SPECS=(
-  [lazygit]="lazygit@${MISE_LAZYGIT_VERSION:-0.68.0}"
+  [lazygit]="lazygit@${MISE_LAZYGIT_VERSION:-0.69.0}"
   [yq]="yq@${MISE_YQ_VERSION:-4.55.1}"
   [pre-commit]="pre-commit@${MISE_PRE_COMMIT_VERSION:-4.7.0}"
-  [glow]="glow@${MISE_GLOW_VERSION:-3.1.0}"
+  [glow]="glow@${MISE_GLOW_VERSION:-3.1.1}"
   # Sends files between machines with a one-time code. pipx backend, so via uvx.
   [magic-wormhole]="pipx:magic-wormhole@${MISE_MAGIC_WORMHOLE_VERSION:-0.25.0}"
   [terraform]="terraform@${MISE_TERRAFORM_VERSION:-1.14.3}"  # bump: terraform@1.14.3 (held: matches the data infra CI)
@@ -53,7 +53,7 @@ declare -A TOOL_SPECS=(
   # mise's registry already passes uv `--with pip` (for `az extension add`) and
   # `--prerelease allow`; uvx_args repeating --prerelease makes uv refuse to run.
   [azure-cli]="azure@${MISE_AZURE_CLI_VERSION:-2.94.1}"
-  [poetry]="poetry@${MISE_POETRY_VERSION:-2.5.3}"
+  [poetry]="poetry@${MISE_POETRY_VERSION:-2.5.4}"
 )
 tools=()
 if [ -n "${MISE_TOOLS:-}" ]; then
@@ -67,9 +67,9 @@ fi
 
 # mise itself: a pinned release, checked against its sha256 before it lands.
 # docs/explanation/design.md#no-hidden-remote-chains
-MISE_RELEASE_VERSION=2026.12.14  # bump: github:jdx/mise mise-v{ver}-linux-{arch}.tar.gz
-MISE_RELEASE_SHA256_X64=96d3df4db1da424866732d9b0c1b7341b9ecc7b8e683268b301369e7bd8321a3
-MISE_RELEASE_SHA256_ARM64=c89d1af453f34a5042d274ea84bba4a4ac31f26ef129f1c7ce0a0d86dbb1e648
+MISE_RELEASE_VERSION=2026.12.23  # bump: github:jdx/mise mise-v{ver}-linux-{arch}.tar.gz
+MISE_RELEASE_SHA256_X64=cf101073270391efedef26d4045b2b5b6a7f03972de11ba0ae62f10a31e4244b
+MISE_RELEASE_SHA256_ARM64=c7b320bb0a87cc21fd2972b874a57ae4c629844eb29f307e0240e3150f3d90c2
 
 # The sha256 of a release we hold no pin for, read from that release's SHASUMS256.txt.
 _mise_sha() {
@@ -134,8 +134,8 @@ declare -A SPECS=(
   [ruby]="ruby@${MISE_RUBY_VERSION:-3.3.14}"  # bump: ruby@3.3
   [java]="java@${MISE_JAVA_VERSION:-temurin-21.0.13.1+2.0.LTS}"  # bump: java@temurin-21
   [go]="go@${MISE_GO_VERSION:-1.27.5}"  # bump: go@1.27
-  [deno]="deno@${MISE_DENO_VERSION:-2.9.9}"
-  [bun]="bun@${MISE_BUN_VERSION:-1.4.5}"
+  [deno]="deno@${MISE_DENO_VERSION:-2.9.10}"
+  [bun]="bun@${MISE_BUN_VERSION:-1.5.0}"
 )
 
 if [ -n "${MISE_LANGUAGES:-}" ]; then
